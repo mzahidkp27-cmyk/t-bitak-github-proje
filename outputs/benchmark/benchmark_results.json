@@ -1,0 +1,678 @@
+{
+  "metrics": {
+    "Baseline-Dist": {
+      "threshold": -0.995,
+      "test_id": {
+        "acc": 89.05,
+        "f1": 89.99,
+        "auc": 94.13,
+        "fpr": 14.26,
+        "fnr": 8.08
+      },
+      "test_extrap": {
+        "acc": 91.17,
+        "f1": 94.7,
+        "auc": 93.11,
+        "fpr": 25.75,
+        "fnr": 5.43
+      },
+      "hard_moved": {
+        "acc": 89.59,
+        "f1": 94.22,
+        "auc": 79.76,
+        "fpr": 48.84,
+        "fnr": 6.47
+      }
+    },
+    "Baseline-t0": {
+      "threshold": 1.0,
+      "test_id": {
+        "acc": 91.77,
+        "f1": 92.87,
+        "auc": 95.29,
+        "fpr": 17.71,
+        "fnr": 0.0
+      },
+      "test_extrap": {
+        "acc": 94.2,
+        "f1": 96.64,
+        "auc": 95.21,
+        "fpr": 34.73,
+        "fnr": 0.0
+      },
+      "hard_moved": {
+        "acc": 90.7,
+        "f1": 95.12,
+        "auc": 79.13,
+        "fpr": 100.0,
+        "fnr": 0.0
+      }
+    },
+    "RandomForest": {
+      "threshold": 0.52,
+      "test_id": {
+        "acc": 96.88,
+        "f1": 97.12,
+        "auc": 99.62,
+        "fpr": 4.84,
+        "fnr": 1.63
+      },
+      "test_extrap": {
+        "acc": 96.5,
+        "f1": 97.91,
+        "auc": 99.01,
+        "fpr": 14.07,
+        "fnr": 1.38
+      },
+      "hard_moved": {
+        "acc": 95.61,
+        "f1": 97.6,
+        "auc": 97.64,
+        "fpr": 32.8,
+        "fnr": 1.48
+      }
+    },
+    "XGBoost": {
+      "threshold": 0.525,
+      "test_id": {
+        "acc": 96.7,
+        "f1": 96.95,
+        "auc": 99.62,
+        "fpr": 4.57,
+        "fnr": 2.19
+      },
+      "test_extrap": {
+        "acc": 96.35,
+        "f1": 97.82,
+        "auc": 99.11,
+        "fpr": 13.47,
+        "fnr": 1.68
+      },
+      "hard_moved": {
+        "acc": 95.39,
+        "f1": 97.48,
+        "auc": 97.74,
+        "fpr": 31.19,
+        "fnr": 1.88
+      }
+    },
+    "LightGBM": {
+      "threshold": 0.575,
+      "test_id": {
+        "acc": 96.95,
+        "f1": 97.17,
+        "auc": 99.63,
+        "fpr": 3.88,
+        "fnr": 2.33
+      },
+      "test_extrap": {
+        "acc": 96.43,
+        "f1": 97.86,
+        "auc": 99.13,
+        "fpr": 12.13,
+        "fnr": 1.86
+      },
+      "hard_moved": {
+        "acc": 95.61,
+        "f1": 97.59,
+        "auc": 97.77,
+        "fpr": 27.27,
+        "fnr": 2.05
+      }
+    },
+    "PyTorch GNN": {
+      "threshold": 0.715,
+      "test_id": {
+        "acc": 95.8,
+        "f1": 96.06,
+        "auc": 99.42,
+        "fpr": 4.09,
+        "fnr": 4.3
+      },
+      "test_extrap": {
+        "acc": 95.78,
+        "f1": 97.44,
+        "auc": 98.93,
+        "fpr": 8.53,
+        "fnr": 3.36
+      },
+      "hard_moved": {
+        "acc": 94.65,
+        "f1": 97.03,
+        "auc": 97.4,
+        "fpr": 21.21,
+        "fnr": 3.73
+      }
+    }
+  },
+  "hard_subset_size": 6033,
+  "hard_subset_exploded_pct": 90.7,
+  "hybrid_test_id": [
+    {
+      "delta": 0.0,
+      "acc": 95.8,
+      "physics_saved_pct": 100.0
+    },
+    {
+      "delta": 0.01,
+      "acc": 95.925,
+      "physics_saved_pct": 99.7
+    },
+    {
+      "delta": 0.02,
+      "acc": 95.975,
+      "physics_saved_pct": 99.6
+    },
+    {
+      "delta": 0.03,
+      "acc": 96.025,
+      "physics_saved_pct": 99.28
+    },
+    {
+      "delta": 0.04,
+      "acc": 96.05,
+      "physics_saved_pct": 99.1
+    },
+    {
+      "delta": 0.05,
+      "acc": 96.125,
+      "physics_saved_pct": 98.98
+    },
+    {
+      "delta": 0.06,
+      "acc": 96.2,
+      "physics_saved_pct": 98.8
+    },
+    {
+      "delta": 0.07,
+      "acc": 96.225,
+      "physics_saved_pct": 98.67
+    },
+    {
+      "delta": 0.08,
+      "acc": 96.275,
+      "physics_saved_pct": 98.47
+    },
+    {
+      "delta": 0.09,
+      "acc": 96.35,
+      "physics_saved_pct": 98.32
+    },
+    {
+      "delta": 0.1,
+      "acc": 96.4,
+      "physics_saved_pct": 98.15
+    },
+    {
+      "delta": 0.11,
+      "acc": 96.5,
+      "physics_saved_pct": 97.88
+    },
+    {
+      "delta": 0.12,
+      "acc": 96.625,
+      "physics_saved_pct": 97.62
+    },
+    {
+      "delta": 0.13,
+      "acc": 96.675,
+      "physics_saved_pct": 97.42
+    },
+    {
+      "delta": 0.14,
+      "acc": 96.75,
+      "physics_saved_pct": 97.08
+    },
+    {
+      "delta": 0.15,
+      "acc": 96.85,
+      "physics_saved_pct": 96.85
+    },
+    {
+      "delta": 0.16,
+      "acc": 96.95,
+      "physics_saved_pct": 96.5
+    },
+    {
+      "delta": 0.17,
+      "acc": 97.0,
+      "physics_saved_pct": 96.23
+    },
+    {
+      "delta": 0.18,
+      "acc": 97.125,
+      "physics_saved_pct": 96.05
+    },
+    {
+      "delta": 0.19,
+      "acc": 97.225,
+      "physics_saved_pct": 95.88
+    },
+    {
+      "delta": 0.2,
+      "acc": 97.25,
+      "physics_saved_pct": 95.75
+    },
+    {
+      "delta": 0.21,
+      "acc": 97.45,
+      "physics_saved_pct": 95.47
+    },
+    {
+      "delta": 0.22,
+      "acc": 97.575,
+      "physics_saved_pct": 95.3
+    },
+    {
+      "delta": 0.23,
+      "acc": 97.675,
+      "physics_saved_pct": 95.0
+    },
+    {
+      "delta": 0.24,
+      "acc": 97.725,
+      "physics_saved_pct": 94.8
+    },
+    {
+      "delta": 0.25,
+      "acc": 97.9,
+      "physics_saved_pct": 94.4
+    },
+    {
+      "delta": 0.26,
+      "acc": 97.95,
+      "physics_saved_pct": 94.12
+    },
+    {
+      "delta": 0.27,
+      "acc": 97.95,
+      "physics_saved_pct": 93.88
+    },
+    {
+      "delta": 0.28,
+      "acc": 98.05,
+      "physics_saved_pct": 93.45
+    },
+    {
+      "delta": 0.29,
+      "acc": 98.1,
+      "physics_saved_pct": 93.25
+    },
+    {
+      "delta": 0.3,
+      "acc": 98.15,
+      "physics_saved_pct": 92.95
+    },
+    {
+      "delta": 0.31,
+      "acc": 98.2,
+      "physics_saved_pct": 92.73
+    },
+    {
+      "delta": 0.32,
+      "acc": 98.3,
+      "physics_saved_pct": 92.33
+    },
+    {
+      "delta": 0.33,
+      "acc": 98.35,
+      "physics_saved_pct": 92.1
+    },
+    {
+      "delta": 0.34,
+      "acc": 98.475,
+      "physics_saved_pct": 91.67
+    },
+    {
+      "delta": 0.35,
+      "acc": 98.525,
+      "physics_saved_pct": 91.33
+    },
+    {
+      "delta": 0.36,
+      "acc": 98.575,
+      "physics_saved_pct": 91.07
+    },
+    {
+      "delta": 0.37,
+      "acc": 98.625,
+      "physics_saved_pct": 90.58
+    },
+    {
+      "delta": 0.38,
+      "acc": 98.7,
+      "physics_saved_pct": 90.1
+    },
+    {
+      "delta": 0.39,
+      "acc": 98.775,
+      "physics_saved_pct": 89.58
+    },
+    {
+      "delta": 0.4,
+      "acc": 98.925,
+      "physics_saved_pct": 89.12
+    },
+    {
+      "delta": 0.41,
+      "acc": 99.075,
+      "physics_saved_pct": 88.48
+    },
+    {
+      "delta": 0.42,
+      "acc": 99.175,
+      "physics_saved_pct": 87.83
+    },
+    {
+      "delta": 0.43,
+      "acc": 99.3,
+      "physics_saved_pct": 87.0
+    },
+    {
+      "delta": 0.44,
+      "acc": 99.375,
+      "physics_saved_pct": 86.17
+    },
+    {
+      "delta": 0.45,
+      "acc": 99.45,
+      "physics_saved_pct": 85.22
+    },
+    {
+      "delta": 0.46,
+      "acc": 99.575,
+      "physics_saved_pct": 83.88
+    },
+    {
+      "delta": 0.47,
+      "acc": 99.675,
+      "physics_saved_pct": 82.78
+    },
+    {
+      "delta": 0.48,
+      "acc": 99.725,
+      "physics_saved_pct": 80.6
+    },
+    {
+      "delta": 0.49,
+      "acc": 99.85,
+      "physics_saved_pct": 76.08
+    },
+    {
+      "delta": 0.5,
+      "acc": 100.0,
+      "physics_saved_pct": 0.0
+    }
+  ],
+  "hybrid_test_extrap": [
+    {
+      "delta": 0.0,
+      "acc": 95.775,
+      "physics_saved_pct": 100.0
+    },
+    {
+      "delta": 0.01,
+      "acc": 95.775,
+      "physics_saved_pct": 99.9
+    },
+    {
+      "delta": 0.02,
+      "acc": 95.925,
+      "physics_saved_pct": 99.67
+    },
+    {
+      "delta": 0.03,
+      "acc": 95.975,
+      "physics_saved_pct": 99.45
+    },
+    {
+      "delta": 0.04,
+      "acc": 96.075,
+      "physics_saved_pct": 99.28
+    },
+    {
+      "delta": 0.05,
+      "acc": 96.225,
+      "physics_saved_pct": 99.05
+    },
+    {
+      "delta": 0.06,
+      "acc": 96.25,
+      "physics_saved_pct": 99.0
+    },
+    {
+      "delta": 0.07,
+      "acc": 96.325,
+      "physics_saved_pct": 98.78
+    },
+    {
+      "delta": 0.08,
+      "acc": 96.475,
+      "physics_saved_pct": 98.55
+    },
+    {
+      "delta": 0.09,
+      "acc": 96.625,
+      "physics_saved_pct": 98.32
+    },
+    {
+      "delta": 0.1,
+      "acc": 96.775,
+      "physics_saved_pct": 98.02
+    },
+    {
+      "delta": 0.11,
+      "acc": 96.875,
+      "physics_saved_pct": 97.85
+    },
+    {
+      "delta": 0.12,
+      "acc": 96.9,
+      "physics_saved_pct": 97.7
+    },
+    {
+      "delta": 0.13,
+      "acc": 96.9,
+      "physics_saved_pct": 97.6
+    },
+    {
+      "delta": 0.14,
+      "acc": 97.05,
+      "physics_saved_pct": 97.42
+    },
+    {
+      "delta": 0.15,
+      "acc": 97.2,
+      "physics_saved_pct": 97.1
+    },
+    {
+      "delta": 0.16,
+      "acc": 97.325,
+      "physics_saved_pct": 96.78
+    },
+    {
+      "delta": 0.17,
+      "acc": 97.375,
+      "physics_saved_pct": 96.47
+    },
+    {
+      "delta": 0.18,
+      "acc": 97.5,
+      "physics_saved_pct": 95.97
+    },
+    {
+      "delta": 0.19,
+      "acc": 97.625,
+      "physics_saved_pct": 95.7
+    },
+    {
+      "delta": 0.2,
+      "acc": 97.7,
+      "physics_saved_pct": 95.4
+    },
+    {
+      "delta": 0.21,
+      "acc": 97.9,
+      "physics_saved_pct": 95.0
+    },
+    {
+      "delta": 0.22,
+      "acc": 97.925,
+      "physics_saved_pct": 94.83
+    },
+    {
+      "delta": 0.23,
+      "acc": 98.0,
+      "physics_saved_pct": 94.53
+    },
+    {
+      "delta": 0.24,
+      "acc": 98.05,
+      "physics_saved_pct": 94.38
+    },
+    {
+      "delta": 0.25,
+      "acc": 98.15,
+      "physics_saved_pct": 94.1
+    },
+    {
+      "delta": 0.26,
+      "acc": 98.225,
+      "physics_saved_pct": 93.73
+    },
+    {
+      "delta": 0.27,
+      "acc": 98.275,
+      "physics_saved_pct": 93.42
+    },
+    {
+      "delta": 0.28,
+      "acc": 98.375,
+      "physics_saved_pct": 93.08
+    },
+    {
+      "delta": 0.29,
+      "acc": 98.45,
+      "physics_saved_pct": 92.83
+    },
+    {
+      "delta": 0.3,
+      "acc": 98.5,
+      "physics_saved_pct": 92.47
+    },
+    {
+      "delta": 0.31,
+      "acc": 98.6,
+      "physics_saved_pct": 92.25
+    },
+    {
+      "delta": 0.32,
+      "acc": 98.7,
+      "physics_saved_pct": 91.92
+    },
+    {
+      "delta": 0.33,
+      "acc": 98.775,
+      "physics_saved_pct": 91.72
+    },
+    {
+      "delta": 0.34,
+      "acc": 98.875,
+      "physics_saved_pct": 91.4
+    },
+    {
+      "delta": 0.35,
+      "acc": 98.875,
+      "physics_saved_pct": 90.92
+    },
+    {
+      "delta": 0.36,
+      "acc": 98.9,
+      "physics_saved_pct": 90.42
+    },
+    {
+      "delta": 0.37,
+      "acc": 98.9,
+      "physics_saved_pct": 90.25
+    },
+    {
+      "delta": 0.38,
+      "acc": 98.95,
+      "physics_saved_pct": 89.9
+    },
+    {
+      "delta": 0.39,
+      "acc": 99.025,
+      "physics_saved_pct": 89.38
+    },
+    {
+      "delta": 0.4,
+      "acc": 99.05,
+      "physics_saved_pct": 88.75
+    },
+    {
+      "delta": 0.41,
+      "acc": 99.2,
+      "physics_saved_pct": 88.02
+    },
+    {
+      "delta": 0.42,
+      "acc": 99.35,
+      "physics_saved_pct": 87.28
+    },
+    {
+      "delta": 0.43,
+      "acc": 99.4,
+      "physics_saved_pct": 86.78
+    },
+    {
+      "delta": 0.44,
+      "acc": 99.5,
+      "physics_saved_pct": 86.17
+    },
+    {
+      "delta": 0.45,
+      "acc": 99.6,
+      "physics_saved_pct": 85.2
+    },
+    {
+      "delta": 0.46,
+      "acc": 99.675,
+      "physics_saved_pct": 83.97
+    },
+    {
+      "delta": 0.47,
+      "acc": 99.75,
+      "physics_saved_pct": 81.95
+    },
+    {
+      "delta": 0.48,
+      "acc": 99.875,
+      "physics_saved_pct": 79.12
+    },
+    {
+      "delta": 0.49,
+      "acc": 99.9,
+      "physics_saved_pct": 74.28
+    },
+    {
+      "delta": 0.5,
+      "acc": 100.0,
+      "physics_saved_pct": 0.0
+    }
+  ],
+  "heatmap_benchmark": {
+    "n_stones": 12,
+    "grid_size": 55,
+    "n_orientations": 4,
+    "n_valid_cells": 1778,
+    "n_total_evals": 7112,
+    "physics_ms": 2608.58,
+    "lgbm_total_ms": 69.4,
+    "lgbm_speedup": 37.59,
+    "lgbm_mae": 0.0401,
+    "gnn_total_ms": 1525.61,
+    "gnn_speedup": 1.71,
+    "gnn_mae": 0.0603
+  }
+}

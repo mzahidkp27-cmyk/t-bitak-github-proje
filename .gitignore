@@ -1,0 +1,27 @@
+# Python & Sanal Ortam
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Numba JIT Önbellekleri
+*.nbc
+*.nbi
+
+# İşletim Sistemi ve Editör Dosyaları
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Büyük / Yeniden Üretilebilir Ara Çıktılar
+# (Hafif şampiyon modeller, grafikler, JSON özetleri ve PDF rapor repoda tutulur)
+outputs/datasets/*.npz
+outputs/models/random_forest.joblib
+outputs/models/tabular_features.npz
+outputs/models/*_preds.npz
+outputs/MAGLY_Sonuc_Raporu.html

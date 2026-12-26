@@ -1,0 +1,29 @@
+# 2D Magnetic Dipole Physics Configuration (SI Units)
+# Calibrated for heterogeneous MAGLY-style magnetic stones.
+
+# Reference magnet properties (mean stone)
+magnet_radius: 0.010       # m (1.0 cm reference radius, diameter 2.0 cm)
+radius_min: 0.0075         # m (diameter 1.5 cm smallest stone)
+radius_max: 0.0125         # m (diameter 2.5 cm largest stone)
+magnet_mass: 0.012         # kg (reference mass m0 for radius r0)
+arena_radius: 0.150        # m (30 cm diameter cord loop)
+gravity: 9.81              # m/s^2
+
+# Surface friction (Coulomb stick-slip)
+mu_static: 0.30
+mu_kinetic: 0.20
+rot_friction_scale: 1.20   # tumbled flat-resting pebbles: effective contact radius = 1.20 * r_i
+
+# Calibration: center-to-center distance where two reference (r0) head-to-tail stones start to snap
+d_crit: 0.042              # m (4.2 cm)
+
+# Boundary & collision handling
+wall_restitution: 0.20
+collision_factor: 1.02     # exploded when r_ij <= (r_i + r_j) * collision_factor
+
+# Numerical integration
+dt: 0.0005                 # s (0.5 ms)
+max_time: 2.5              # s (5000 steps)
+v_eps: 1.0e-5              # m/s
+omega_eps: 1.0e-4          # rad/s
+settle_steps: 5            # consecutive completely static steps for early stop

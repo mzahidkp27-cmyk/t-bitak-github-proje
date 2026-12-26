@@ -1,0 +1,196 @@
+{
+  "metrics": {
+    "Baseline-Dist": {
+      "val": {
+        "acc": 88.42,
+        "f1": 89.47,
+        "auc": 93.76,
+        "fpr": 14.64,
+        "fnr": 8.97
+      },
+      "test_id": {
+        "acc": 89.05,
+        "f1": 89.99,
+        "auc": 94.13,
+        "fpr": 14.26,
+        "fnr": 8.08
+      },
+      "test_extrap": {
+        "acc": 91.17,
+        "f1": 94.7,
+        "auc": 93.11,
+        "fpr": 25.75,
+        "fnr": 5.43
+      }
+    },
+    "Baseline-t0": {
+      "val": {
+        "acc": 91.6,
+        "f1": 92.79,
+        "auc": 95.16,
+        "fpr": 18.28,
+        "fnr": 0.0
+      },
+      "test_id": {
+        "acc": 91.77,
+        "f1": 92.87,
+        "auc": 95.29,
+        "fpr": 17.71,
+        "fnr": 0.0
+      },
+      "test_extrap": {
+        "acc": 94.2,
+        "f1": 96.64,
+        "auc": 95.21,
+        "fpr": 34.73,
+        "fnr": 0.0
+      }
+    },
+    "RandomForest": {
+      "train_time_s": 4.04,
+      "threshold": 0.52,
+      "val": {
+        "acc": 96.05,
+        "f1": 96.4,
+        "auc": 99.44,
+        "fpr": 5.93,
+        "fnr": 2.27
+      },
+      "test_id": {
+        "acc": 96.88,
+        "f1": 97.12,
+        "auc": 99.62,
+        "fpr": 4.84,
+        "fnr": 1.63
+      },
+      "test_extrap": {
+        "acc": 96.5,
+        "f1": 97.91,
+        "auc": 99.01,
+        "fpr": 14.07,
+        "fnr": 1.38
+      }
+    },
+    "XGBoost": {
+      "train_time_s": 1.87,
+      "best_iter": 176,
+      "threshold": 0.525,
+      "val": {
+        "acc": 96.17,
+        "f1": 96.49,
+        "auc": 99.45,
+        "fpr": 5.28,
+        "fnr": 2.59
+      },
+      "test_id": {
+        "acc": 96.7,
+        "f1": 96.95,
+        "auc": 99.62,
+        "fpr": 4.57,
+        "fnr": 2.19
+      },
+      "test_extrap": {
+        "acc": 96.35,
+        "f1": 97.82,
+        "auc": 99.11,
+        "fpr": 13.47,
+        "fnr": 1.68
+      }
+    },
+    "LightGBM": {
+      "train_time_s": 0.68,
+      "best_iter": 119,
+      "threshold": 0.575,
+      "val": {
+        "acc": 96.23,
+        "f1": 96.52,
+        "auc": 99.46,
+        "fpr": 4.68,
+        "fnr": 3.01
+      },
+      "test_id": {
+        "acc": 96.95,
+        "f1": 97.17,
+        "auc": 99.63,
+        "fpr": 3.88,
+        "fnr": 2.33
+      },
+      "test_extrap": {
+        "acc": 96.43,
+        "f1": 97.86,
+        "auc": 99.13,
+        "fpr": 12.13,
+        "fnr": 1.86
+      }
+    }
+  },
+  "thresholds": {
+    "Baseline-Dist": -0.9950000000000001,
+    "Baseline-t0": 1.0,
+    "RandomForest": 0.5199999999999999,
+    "XGBoost": 0.5249999999999999,
+    "LightGBM": 0.575
+  },
+  "top_features_xgb": [
+    {
+      "feature": "max_combined_ratio",
+      "xgb_importance": 0.4794
+    },
+    {
+      "feature": "count_f_exceed",
+      "xgb_importance": 0.21278
+    },
+    {
+      "feature": "cand_n_within_1_5dcrit",
+      "xgb_importance": 0.03901
+    },
+    {
+      "feature": "stressed_f_ratio",
+      "xgb_importance": 0.0249
+    },
+    {
+      "feature": "count_tau_exceed",
+      "xgb_importance": 0.02394
+    },
+    {
+      "feature": "sum_excess_f_ratio",
+      "xgb_importance": 0.0233
+    },
+    {
+      "feature": "sum_excess_tau_ratio",
+      "xgb_importance": 0.01812
+    },
+    {
+      "feature": "stressed_radial_dot_nearest",
+      "xgb_importance": 0.01656
+    },
+    {
+      "feature": "cand_min_gap_norm",
+      "xgb_importance": 0.01373
+    },
+    {
+      "feature": "cand_sum_attractive_f",
+      "xgb_importance": 0.01287
+    },
+    {
+      "feature": "max_f_ratio",
+      "xgb_importance": 0.01271
+    },
+    {
+      "feature": "cand_n_within_1dcrit",
+      "xgb_importance": 0.01134
+    },
+    {
+      "feature": "max_tau_ratio",
+      "xgb_importance": 0.00996
+    },
+    {
+      "feature": "stressed_forward_obstacle_dist",
+      "xgb_importance": 0.00985
+    },
+    {
+      "feature": "stressed_min_gap_norm",
+      "xgb_importance": 0.00782
+    }
+  ]
+}
