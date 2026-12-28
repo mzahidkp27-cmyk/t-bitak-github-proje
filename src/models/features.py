@@ -637,7 +637,14 @@ def extract_graph_tensors(
     n_stones: np.ndarray,
     cfg: PhysicsConfig,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Extract E(2)-invariant dense node/edge tensors and node masks for PyTorch GNN."""
+    """Extract SO(2) rotation-invariant and node-permutation-invariant dense graph tensors.
+
+    Note: Signed cross products (u x r) and signed torques preserve exact SO(2) rotation
+    invariance around the arena center, but flip sign under mirror reflection. Translation
+    invariance does not apply because the circular arena boundary is fixed at (0, 0).
+    Use predict_gnn_probs(..., symmetrize_reflection=True) for exact O(2) (rotation +
+    reflection) invariance at inference time.
+    """
     pos_c = np.ascontiguousarray(pos, dtype=np.float32)
     theta_c = np.ascontiguousarray(theta, dtype=np.float32)
     radii_c = np.ascontiguousarray(radii, dtype=np.float32)

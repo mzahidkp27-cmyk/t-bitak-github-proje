@@ -1,16 +1,14 @@
-# Core & Step 1 Physics Engine
-numba>=0.58.0
-numpy>=1.24.0
-matplotlib>=3.7.0
-pyyaml>=6.0
-tqdm>=4.65.0
-pytest>=7.4.0
-pillow>=10.0.0
+# Full environment (includes PyTorch for GNN training & full benchmark)
+#
+# - CPU-only install (default):
+#     pip install -r requirements.txt
+#
+# - NVIDIA CUDA GPU install (RTX 3050 / CUDA 12.x):
+#     pip install -r requirements-core.txt
+#     pip install torch --index-url https://download.pytorch.org/whl/cu124
+#
+# - Without PyTorch (Physics engine, live LightGBM demo, dataset gen, tabular_ml only):
+#     pip install -r requirements-core.txt
 
-# Planned ML & Benchmark Dependencies (Steps 3-4)
-scikit-learn>=1.3.0
-xgboost>=2.0.0
-lightgbm>=4.0.0
-
-# PyTorch CUDA 12.x for RTX 3050 (install separately with --index-url https://download.pytorch.org/whl/cu121 or cu124)
-# torch>=2.2.0
+-r requirements-core.txt
+torch>=2.2.0

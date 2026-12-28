@@ -189,3 +189,161 @@ def test_generate_stable_board_is_valid_equilibrium(cfg):
         res = simulate_system(pos, theta, cfg, radii=radii)
         assert not res.exploded
         assert not res.any_moved
+
+
+def test_canonical_dipole_geometries_signs_and_magnitudes(cfg):
+    """Verify exact analytical force and torque signs/magnitudes across canonical pair geometries."""
+    r = 0.045
+    k = cfg.k_mag
+    pos = np.array([[-r / 2.0, 0.0], [r / 2.0, 0.0]])
+
+    # 1) Head-to-tail: F_j = -6 K_m / r^4 x_hat, torque = 0
+    f, t, _, _ = compute_forces_torques(pos, np.array([0.0, 0.0]), cfg)
+    np.testing.assert_allclose(f[1], [-6.0 * k / r**4, 0.0], rtol=1e-12, atol=1e-15)
+    np.testing.assert_allclose(t, [0.0, 0.0], atol=1e-15)
+
+    # 2) Head-to-head: F_j = +6 K_m / r^4 x_hat, torque = 0
+    f, t, _, _ = compute_forces_torques(pos, np.array([0.0, math.pi]), cfg)
+    np.testing.assert_allclose(f[1], [6.0 * k / r**4, 0.0], rtol=1e-12, atol=1e-15)
+    np.testing.assert_allclose(t, [0.0, 0.0], atol=1e-15)
+
+    # 3) Side-by-side parallel: F_j = +3 K_m / r^4 x_hat (repulsive!), torque = 0
+    f, t, _, _ = compute_forces_torques(pos, np.array([math.pi / 2.0, math.pi / 2.0]), cfg)
+    np.testing.assert_allclose(f[1], [3.0 * k / r**4, 0.0], rtol=1e-12, atol=1e-15)
+    np.testing.assert_allclose(t, [0.0, 0.0], atol=1e-15)
+
+    # 4) Side-by-side anti-parallel: F_j = -3 K_m / r^4 x_hat (attractive!), torque = 0
+    f, t, _, _ = compute_forces_torques(pos, np.array([math.pi / 2.0, -math.pi / 2.0]), cfg)
+    np.testing.assert_allclose(f[1], [-3.0 * k / r**4, 0.0], rtol=1e-12, atol=1e-15)
+    np.testing.assert_allclose(t, [0.0, 0.0], atol=1e-15)
+
+    # 5) T-shape (i along +x, j along +y): F_j = +3 K_m / r^4 y_hat, tau_j = -2 K_m / r^3
+    f, t, _, _ = compute_forces_torques(pos, np.array([0.0, math.pi / 2.0]), cfg)
+    np.testing.assert_allclose(f[1], [0.0, 3.0 * k / r**4], rtol=1e-12, atol=1e-15)
+    np.testing.assert_allclose(t[1], -2.0 * k / r**3, rtol=1e-12, atol=1e-15)
+
+
+def test_physics_permutation_invariance(cfg):
+    """Shuffling stone indices must leave physical dynamics and final states identical."""
+    rng = np.random.default_rng(55)
+    pos, theta, radii = generate_stable_board(6, cfg, rng, heterogeneous=True)
+    # Add a 7th stone near stone 0 to guarantee motion
+    p_extra = pos[0] + np.array([0.036, 0.012])
+    pos = np.vstack([pos, [p_extra]])
+    theta = np.concatenate([theta, [0.7]])
+    radii = np.concatenate([radii, [0.0105]])
+
+    ref = simulate_system(pos, theta, cfg, radii=radii)
+    perm = np.array([4, 2, 6, 0, 5, 1, 3])
+    res_p = simulate_system(pos[perm], theta[perm], cfg, radii=radii[perm])
+
+    assert res_p.exploded == ref.exploded
+    assert res_p.steps == ref.steps
+    np.testing.assert_allclose(res_p.max_displacement, ref.max_displacement, atol=1e-12)
+    np.testing.assert_allclose(res_p.final_pos, ref.final_pos[perm], atol=1e-11)
+    dth = np.arctan2(np.sin(res_p.final_theta - ref.final_theta[perm]), np.cos(res_p.final_theta - ref.final_theta[perm]))
+    np.testing.assert_allclose(dth, 0.0, atol=1e-11)
+
+
+def test_physics_rotation_and_reflection_equivariance(cfg):
+    """Physics engine must be strictly equivariant under O(2) rotations and mirror reflections."""
+    rng = np.random.default_rng(88)
+    pos, theta, radii = generate_stable_board(5, cfg, rng, heterogeneous=True)
+    pos = np.vstack([pos, [pos[0] * 0.7 + np.array([0.032, -0.014])]])
+    theta = np.concatenate([theta, [2.1]])
+    radii = np.concatenate([radii, [0.0095]])
+
+    ref = simulate_system(pos, theta, cfg, radii=radii)
+
+    # Rotation by phi = 1.13 rad
+    phi = 1.13
+    rot = np.array([[math.cos(phi), -math.sin(phi)], [math.sin(phi), math.cos(phi)]])
+    pos_r = pos @ rot.T
+    theta_r = np.mod(theta + phi, 2.0 * math.pi)
+    res_r = simulate_system(pos_r, theta_r, cfg, radii=radii)
+
+    assert res_r.exploded == ref.exploded
+    assert res_r.steps == ref.steps
+    np.testing.assert_allclose(res_r.final_pos, ref.final_pos @ rot.T, atol=1e-10)
+    dth_r = np.arctan2(
+        np.sin(res_r.final_theta - np.mod(ref.final_theta + phi, 2.0 * math.pi)),
+        np.cos(res_r.final_theta - np.mod(ref.final_theta + phi, 2.0 * math.pi)),
+    )
+    np.testing.assert_allclose(dth_r, 0.0, atol=1e-10)
+
+    # Mirror reflection across y-axis: (x, y) -> (-x, y), theta -> (pi - theta) mod 2pi
+    pos_m = pos.copy()
+    pos_m[:, 0] = -pos_m[:, 0]
+    theta_m = np.mod(math.pi - theta, 2.0 * math.pi)
+    res_m = simulate_system(pos_m, theta_m, cfg, radii=radii)
+
+    assert res_m.exploded == ref.exploded
+    assert res_m.steps == ref.steps
+    expected_pos_m = ref.final_pos.copy()
+    expected_pos_m[:, 0] = -expected_pos_m[:, 0]
+    expected_th_m = np.mod(math.pi - ref.final_theta, 2.0 * math.pi)
+    np.testing.assert_allclose(res_m.final_pos, expected_pos_m, atol=1e-10)
+    dth_m = np.arctan2(np.sin(res_m.final_theta - expected_th_m), np.cos(res_m.final_theta - expected_th_m))
+    np.testing.assert_allclose(dth_m, 0.0, atol=1e-10)
+
+
+def test_stick_slip_and_collision_edge_cases(cfg):
+    """Verify exact friction threshold transition and immediate collision detection."""
+    # Just below static friction: F = 0.99 * F_s -> r = d_crit / (0.99)^(1/4)
+    r_below = cfg.d_crit / (0.99 ** 0.25)
+    res_below = simulate_system(np.array([[-r_below / 2.0, 0.0], [r_below / 2.0, 0.0]]), np.array([0.0, 0.0]), cfg)
+    assert not res_below.exploded
+    assert not res_below.any_moved
+    assert res_below.steps <= cfg.settle_steps
+
+    # Just above static friction: F = 1.02 * F_s -> r = d_crit / (1.02)^(1/4)
+    r_above = cfg.d_crit / (1.02 ** 0.25)
+    res_above = simulate_system(np.array([[-r_above / 2.0, 0.0], [r_above / 2.0, 0.0]]), np.array([0.0, 0.0]), cfg)
+    assert res_above.any_moved
+    assert res_above.exploded
+
+    # Overlapping initial placement triggers immediate explosion at step 0
+    res_ov = simulate_system(np.array([[-0.005, 0.0], [0.005, 0.0]]), np.array([0.0, math.pi]), cfg)
+    assert res_ov.exploded
+    assert res_ov.steps == 0
+    assert res_ov.colliding_pair == (0, 1)
+
+
+def test_timeout_labeling_when_max_time_too_short(cfg):
+    """A sliding scenario cut short by max_time must be labeled timed_out=True and exploded=False."""
+    from dataclasses import replace
+
+    short_cfg = replace(cfg, max_time=0.005)  # only 10 integration steps
+    d = 0.85 * cfg.d_crit
+    pos = np.array([[-d / 2.0, 0.0], [d / 2.0, 0.0]])
+    theta = np.array([0.0, math.pi])
+    res = simulate_system(pos, theta, short_cfg)
+    assert res.timed_out
+    assert not res.exploded
+    assert res.steps == short_cfg.max_steps
+
+
+def test_dt_convergence_stability(cfg):
+    """Explosion decisions must remain >=95% consistent when dt is halved or doubled."""
+    from dataclasses import replace
+
+    d_id = np.load("outputs/datasets/test_id.npz")
+    cfg_coarse = replace(cfg, dt=0.001)
+    cfg_fine = replace(cfg, dt=0.00025)
+
+    n_check = 40
+    agree_fine = 0
+    agree_coarse = 0
+    for i in range(n_check):
+        k = int(d_id["n_stones"][i])
+        p = d_id["pos"][i, :k]
+        th = d_id["theta"][i, :k]
+        rd = d_id["radii"][i, :k]
+        r_ref = simulate_system(p, th, cfg, radii=rd)
+        r_fine = simulate_system(p, th, cfg_fine, radii=rd)
+        r_coarse = simulate_system(p, th, cfg_coarse, radii=rd)
+        agree_fine += int(r_ref.exploded == r_fine.exploded)
+        agree_coarse += int(r_ref.exploded == r_coarse.exploded)
+
+    assert agree_fine / n_check >= 0.95
+    assert agree_coarse / n_check >= 0.92

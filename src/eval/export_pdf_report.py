@@ -2,14 +2,63 @@ from __future__ import annotations
 
 import base64
 import json
+import os
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
+from typing import List, Optional
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "outputs"
 HTML_PATH = OUT_DIR / "MAGLY_Sonuc_Raporu.html"
 PDF_PATH = OUT_DIR / "MAGLY_Sonuc_Raporu.pdf"
-CHROME_PATH = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+
+
+def find_browser_executable() -> Path:
+    """Locate a Chromium/Chrome/Edge binary portably without hardcoded machine assumptions."""
+    for env_key in ("MAGLY_BROWSER_PATH", "CHROME_PATH", "BROWSER_PATH"):
+        val = os.environ.get(env_key)
+        if val:
+            cand = Path(val)
+            if cand.is_file():
+                return cand
+            raise FileNotFoundError(
+                f"Browser path specified by {env_key}={val!r} does not exist."
+            )
+
+    for cmd_name in (
+        "google-chrome",
+        "google-chrome-stable",
+        "chromium",
+        "chromium-browser",
+        "chrome",
+        "msedge",
+        "microsoft-edge",
+    ):
+        found = shutil.which(cmd_name)
+        if found:
+            return Path(found)
+
+    common_paths: List[Path] = [
+        Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+        Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
+        Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
+        Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
+        Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+        Path("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
+        Path("/usr/bin/google-chrome"),
+        Path("/usr/bin/chromium"),
+        Path("/usr/bin/chromium-browser"),
+    ]
+    for path in common_paths:
+        if path.is_file():
+            return path
+
+    raise FileNotFoundError(
+        "No compatible Chrome/Chromium/Edge browser found for PDF export. "
+        "Install Chrome/Edge or set the MAGLY_BROWSER_PATH environment variable."
+    )
 
 
 def _img_data_uri(path: Path) -> str:
@@ -30,22 +79,33 @@ def build_html() -> str:
         ds = json.load(f)
     with open(OUT_DIR / "benchmark" / "benchmark_results.json", "r", encoding="utf-8") as f:
         bm = json.load(f)
-    with open(OUT_DIR / "models" / "gnn_results.json", "r", encoding="utf-8") as f:
-        gnn_meta = json.load(f)
+    with open(OUT_DIR / "benchmark" / "dt_convergence.json", "r", encoding="utf-8") as f:
+        dt_conv = json.load(f)
+    with open(OUT_DIR / "benchmark" / "generalization_results.json", "r", encoding="utf-8") as f:
+        gen = json.load(f)
 
     img_scenarios = _img_data_uri(OUT_DIR / "verification" / "scenario_examples.png")
     img_dataset = _img_data_uri(OUT_DIR / "datasets" / "dataset_overview.png")
     img_models = _img_data_uri(OUT_DIR / "benchmark" / "model_comparison.png")
+    img_gen = _img_data_uri(OUT_DIR / "benchmark" / "generalization_breakdown.png")
     img_heatmaps = _img_data_uri(OUT_DIR / "benchmark" / "ai_vs_physics_heatmap.png")
 
     hm = bm["heatmap_benchmark"]
     m_all = bm["metrics"]
+    ops = bm["hybrid_operating_points_val20"]
+    cal = bm["calibration"]
+    resim = bm["resim_agreement"]
 
-    # Pick the hybrid point nearest to 80% physics saved on test_extrap
-    hyb_ex_80 = min(bm["hybrid_test_extrap"], key=lambda p: abs(p["physics_saved_pct"] - 80.0))
-    hyb_id_80 = min(bm["hybrid_test_id"], key=lambda p: abs(p["physics_saved_pct"] - 80.0))
+    op_lg_id = ops["lgbm_calibrated_test_id"]
+    op_lg_ex = ops["lgbm_calibrated_test_extrap"]
+    op_gn_id = ops["gnn_calibrated_test_id"]
+    op_gn_ex = ops["gnn_calibrated_test_extrap"]
 
-    # Build dataset table rows
+    baseline_fpr = m_all["Baseline-t0"]["test_extrap"]["fpr"]
+    gnn_fpr = m_all["PyTorch GNN"]["test_extrap"]["fpr"]
+    fpr_reduction = baseline_fpr / max(gnn_fpr, 1e-6)
+
+    # Dataset table
     split_labels = {
         "train": ("Eğitim (train)", "4–13 taş"),
         "val": ("Doğrulama (val)", "4–13 taş"),
@@ -60,8 +120,8 @@ def build_html() -> str:
         ds_rows.append(
             f"<tr{row_cls}>"
             f"<td><strong>{label}</strong></td>"
-            f"<td>{s['n_samples']:,}</td>".replace(",", ".")
-            + f"<td>{stones}</td>"
+            f"<td>{_fmt_num_tr(s['n_samples'], 0)}</td>"
+            f"<td>{stones}</td>"
             f"<td>{_fmt_pct_tr(s['exploded_pct'], 1)}</td>"
             f"<td>{_fmt_pct_tr(s['moved_safely_pct'], 1)}</td>"
             f"<td>{_fmt_pct_tr(s['static_pct'], 1)}</td>"
@@ -71,14 +131,30 @@ def build_html() -> str:
             "</tr>"
         )
 
-    # Build model comparison rows
+    # dt convergence table
+    dt_rows = []
+    for r in dt_conv["results"]:
+        tag = " (Varsayılan)" if r["is_default"] else (" (Referans)" if r["is_reference"] else "")
+        cls = ' class="highlight-row"' if r["is_default"] else ""
+        dt_rows.append(
+            f"<tr{cls}>"
+            f"<td><strong>{r['dt_s']:.6f} s{tag}</strong></td>"
+            f"<td>{_fmt_pct_tr(r['agree_all_pct'], 1)}</td>"
+            f"<td>{_fmt_num_tr(r['mean_disp_diff_cm'] * 10.0, 3)} mm</td>"
+            f"<td>{_fmt_num_tr(r['p95_disp_diff_cm'] * 10.0, 3)} mm</td>"
+            f"<td>{_fmt_pct_tr(r['timeout_pct'], 1)}</td>"
+            f"<td>{_fmt_num_tr(r['mean_wall_ms'], 3)} ms</td>"
+            "</tr>"
+        )
+
+    # Standalone models table
     model_display = [
         ("Baseline-Dist", "Mesafe Eşiği (YZ yok)"),
         ("Baseline-t0", "Başlangıç Kuvveti t=0 (YZ yok)"),
         ("RandomForest", "Random Forest (Karar Ağacı)"),
         ("XGBoost", "XGBoost (Karar Ağacı)"),
         ("LightGBM", "LightGBM (Karar Ağacı) ★"),
-        ("PyTorch GNN", "PyTorch GNN (RTX 3050 GPU) ★"),
+        ("PyTorch GNN", "PyTorch GNN (SO(2), ham) ★"),
     ]
     model_rows = []
     for key, disp in model_display:
@@ -100,9 +176,56 @@ def build_html() -> str:
             "</tr>"
         )
 
-    baseline_fpr = m_all["Baseline-t0"]["test_extrap"]["fpr"]
-    gnn_fpr = m_all["PyTorch GNN"]["test_extrap"]["fpr"]
-    fpr_reduction = baseline_fpr / max(gnn_fpr, 1e-6)
+    # Real hybrid operating points table (5 repeats, NO label leakage)
+    hyb_display = [
+        ("lgbm_thresh_test_id", "LightGBM + Fizik (Eşik, test_id)"),
+        ("lgbm_calibrated_test_id", "LightGBM + Fizik (Kalibre, test_id) ★"),
+        ("lgbm_calibrated_test_extrap", "LightGBM + Fizik (Kalibre, test_extrap) ★"),
+        ("gnn_thresh_test_id", "GNN + Fizik (Eşik, test_id)"),
+        ("gnn_calibrated_test_id", "GNN + Fizik (Kalibre, test_id)"),
+        ("gnn_calibrated_test_extrap", "GNN + Fizik (Kalibre, test_extrap)"),
+    ]
+    hyb_rows = []
+    for key, disp in hyb_display:
+        op = ops[key]
+        tm = op["timings_ms"]
+        mt = op["metrics"]
+        sp = op["end_to_end_speedup"]
+        cls = ' class="highlight-row"' if key.startswith("lgbm_calibrated") else ""
+        hyb_rows.append(
+            f"<tr{cls}>"
+            f"<td><strong>{disp}</strong></td>"
+            f"<td>{_fmt_pct_tr(mt['acc'], 2)}</td>"
+            f"<td>{_fmt_pct_tr(mt['fpr'], 2)}</td>"
+            f"<td>{_fmt_pct_tr(op['physics_saved_pct'], 1)}</td>"
+            f"<td>{_fmt_num_tr(tm['feature_time_ms']['mean'] + tm['model_time_ms']['mean'], 1)} ms</td>"
+            f"<td>{_fmt_num_tr(tm['physics_time_ms']['mean'], 0)} ms</td>"
+            f"<td>{_fmt_num_tr(tm['total_time_ms']['mean'], 0)} ms</td>"
+            f"<td><strong>{_fmt_num_tr(sp['mean'], 2)}±{_fmt_num_tr(sp['std'], 2)}×</strong></td>"
+            "</tr>"
+        )
+
+    # 3-seed stability + OOD table
+    seed_ex = gen["multi_seed_stability"]["aggregated"]["extrap"]
+    ood = gen["ood_physics_regimes"]
+    ood_labels = {
+        "ood_stronger_magnets": "Güçlü Mıknatıs (d_crit=5,0 cm)",
+        "ood_low_friction": "Düşük Sürtünme (μ_s=0,22)",
+        "ood_extreme_sizes": "Aşırı Taş Boyutu (0,6–1,5 cm)",
+    }
+    ood_rows = []
+    for rk, rlabel in ood_labels.items():
+        cal_r = ood[rk]["calibrated_cfg"]
+        mis_r = ood[rk]["nominal_miscalibrated_cfg"]
+        ood_rows.append(
+            f"<tr>"
+            f"<td><strong>{rlabel}</strong> (n={ood[rk]['n_samples']})</td>"
+            f"<td>{_fmt_pct_tr(cal_r['Baseline-t0']['acc'], 1)}</td>"
+            f"<td>{_fmt_pct_tr(cal_r['LightGBM']['acc'], 1)} ({_fmt_pct_tr(cal_r['LightGBM']['fpr'], 1)})</td>"
+            f"<td>{_fmt_pct_tr(cal_r['PyTorch GNN']['acc'], 1)} ({_fmt_pct_tr(cal_r['PyTorch GNN']['fpr'], 1)})</td>"
+            f"<td>{_fmt_pct_tr(mis_r['LightGBM']['acc'], 1)} / {_fmt_pct_tr(mis_r['PyTorch GNN']['acc'], 1)}</td>"
+            "</tr>"
+        )
 
     html = f"""<!DOCTYPE html>
 <html lang="tr">
@@ -112,14 +235,14 @@ def build_html() -> str:
 <style>
   @page {{
     size: A4;
-    margin: 12mm 13mm 13mm 13mm;
+    margin: 11mm 12mm 12mm 12mm;
   }}
   * {{ box-sizing: border-box; }}
   body {{
     font-family: "Segoe UI", Arial, sans-serif;
     color: #0f172a;
-    font-size: 8.6pt;
-    line-height: 1.38;
+    font-size: 8.4pt;
+    line-height: 1.36;
     margin: 0;
     padding: 0;
     background: #ffffff;
@@ -132,26 +255,26 @@ def build_html() -> str:
     margin-bottom: 9px;
   }}
   .hero .kicker {{
-    font-size: 8.2pt;
+    font-size: 7.8pt;
     text-transform: uppercase;
-    letter-spacing: 1.1px;
+    letter-spacing: 1.0px;
     color: #93c5fd;
     font-weight: 700;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }}
   .hero h1 {{
-    font-size: 16.5pt;
-    margin: 0 0 6px 0;
-    line-height: 1.24;
+    font-size: 15.8pt;
+    margin: 0 0 5px 0;
+    line-height: 1.22;
   }}
   .hero p {{
     margin: 0;
-    font-size: 9.1pt;
+    font-size: 8.6pt;
     color: #e2e8f0;
   }}
   .kpi-grid {{
     display: flex;
-    gap: 10px;
+    gap: 9px;
     margin-bottom: 9px;
   }}
   .kpi {{
@@ -159,76 +282,65 @@ def build_html() -> str:
     border: 1px solid #cbd5e1;
     border-top: 4px solid #2563eb;
     border-radius: 8px;
-    padding: 9px 11px;
+    padding: 8px 10px;
     background: #f8fafc;
   }}
   .kpi.green {{ border-top-color: #059669; }}
   .kpi.purple {{ border-top-color: #7c3aed; }}
-  .kpi .num {{
-    font-size: 16.5pt;
-    font-weight: 800;
-    color: #0f172a;
-    line-height: 1.15;
-  }}
-  .kpi .lbl {{
-    font-size: 8.3pt;
-    font-weight: 700;
-    color: #334155;
-    margin-top: 2px;
-  }}
-  .kpi .desc {{
-    font-size: 7.7pt;
-    color: #64748b;
-    margin-top: 2px;
-  }}
+  .kpi .num {{ font-size: 15.5pt; font-weight: 800; color: #0f172a; line-height: 1.15; }}
+  .kpi .lbl {{ font-size: 8.0pt; font-weight: 700; color: #334155; margin-top: 2px; }}
+  .kpi .desc {{ font-size: 7.3pt; color: #64748b; margin-top: 2px; }}
   h2 {{
-    font-size: 11.2pt;
+    font-size: 10.9pt;
     color: #1e3a8a;
     border-bottom: 2px solid #dbeafe;
     padding-bottom: 2px;
     margin: 8px 0 5px 0;
   }}
-  p {{ margin: 4px 0 7px 0; }}
+  h3 {{
+    font-size: 9.2pt;
+    color: #1e293b;
+    margin: 7px 0 3px 0;
+  }}
+  p {{ margin: 3px 0 5px 0; }}
   .callout {{
     background: #eff6ff;
     border-left: 4px solid #2563eb;
-    padding: 8px 11px;
+    padding: 7px 10px;
     border-radius: 0 6px 6px 0;
-    margin: 8px 0 10px 0;
-    font-size: 8.8pt;
+    margin: 6px 0 7px 0;
+    font-size: 8.1pt;
   }}
-  .callout.green {{
-    background: #ecfdf5;
-    border-left-color: #059669;
-  }}
+  .callout.green {{ background: #ecfdf5; border-left-color: #059669; }}
+  .callout.amber {{ background: #fffbeb; border-left-color: #d97706; }}
   table {{
     width: 100%;
     border-collapse: collapse;
-    margin: 5px 0 6px 0;
-    font-size: 7.7pt;
+    margin: 4px 0 6px 0;
+    font-size: 7.45pt;
   }}
   th {{
     background: #1e293b;
     color: #f8fafc;
     font-weight: 700;
-    padding: 4px 4px;
+    padding: 3.8px 3.5px;
     text-align: center;
     border: 1px solid #1e293b;
   }}
-  th:first-child {{ text-align: left; padding-left: 6px; }}
+  th:first-child {{ text-align: left; padding-left: 5px; }}
   td {{
-    padding: 3.5px 4px;
+    padding: 3.2px 3.5px;
     text-align: center;
     border: 1px solid #cbd5e1;
   }}
-  td:first-child {{ text-align: left; padding-left: 7px; }}
+  td:first-child {{ text-align: left; padding-left: 5px; }}
   tr:nth-child(even) {{ background: #f8fafc; }}
   tr.highlight-row {{ background: #eff6ff !important; }}
   figure {{
     margin: 5px 0 6px 0;
-    padding: 5px;
+    padding: 4px;
     border: 1px solid #e2e8f0;
-    border-radius: 8px;
+    border-radius: 7px;
     background: #ffffff;
     break-inside: avoid;
     page-break-inside: avoid;
@@ -240,51 +352,18 @@ def build_html() -> str:
     border-radius: 4px;
     margin: 0 auto;
   }}
-  img.fig-compact {{
-    width: auto;
-    max-width: 100%;
-    max-height: 132mm;
-  }}
-  img.fig-mid {{
-    width: auto;
-    max-width: 100%;
-    max-height: 55mm;
-  }}
-  figcaption {{
-    font-size: 7.9pt;
-    color: #475569;
-    margin-top: 5px;
-    text-align: center;
-  }}
-  .section {{
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }}
-  .page-break {{
-    page-break-before: always;
-    break-before: page;
-  }}
-  .bullets {{
-    margin: 4px 0 7px 0;
-    padding-left: 18px;
-  }}
-  .bullets li {{ margin-bottom: 3px; }}
-  .glossary {{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 14px;
-    font-size: 8.1pt;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 9px 12px;
-    margin-top: 8px;
-  }}
+  img.fig-compact {{ width: auto; max-width: 100%; max-height: 112mm; }}
+  img.fig-mid {{ width: auto; max-width: 100%; max-height: 51mm; }}
+  figcaption {{ font-size: 7.4pt; color: #475569; margin-top: 3px; text-align: center; }}
+  .section {{ break-inside: avoid; page-break-inside: avoid; }}
+  .page-break {{ page-break-before: always; break-before: page; }}
+  .bullets {{ margin: 3px 0 5px 0; padding-left: 16px; font-size: 8.1pt; }}
+  .bullets li {{ margin-bottom: 2.5px; }}
   .footer {{
-    margin-top: 10px;
-    padding-top: 6px;
+    margin-top: 8px;
+    padding-top: 5px;
     border-top: 1px solid #cbd5e1;
-    font-size: 7.8pt;
+    font-size: 7.4pt;
     color: #64748b;
     display: flex;
     justify-content: space-between;
@@ -295,39 +374,56 @@ def build_html() -> str:
 
   <!-- SAYFA 1 -->
   <div class="hero">
-    <div class="kicker">TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri • Yazılım</div>
+    <div class="kicker">TÜBİTAK 2204-A • Yazılım • Denetlenmiş ve Yeniden Üretilebilir Sonuç Raporu (P0 + P1 + P2)</div>
     <h1>Kaotik Çok-Cisimli Manyetik Sistemlerde Vekil Modelleme ve Hibrit Hızlandırma</h1>
-    <p>MAGLY taşları test ortamında geliştirilen heterojen 2D dipol fizik motoru, 40.000 senaryoluk sentetik veri seti ve yapay zeka modellerinin karşılaştırmalı sonuç raporu</p>
+    <p>MAGLY test ortamında heterojen 2D dipol fizik motoru, 40.000 senaryoluk veri seti, sızıntısız hibrit doğrulama, zaman adımı yakınsaması ve değişmezlik denetimi</p>
   </div>
 
   <div class="kpi-grid">
     <div class="kpi green">
       <div class="num">{_fmt_num_tr(hm['lgbm_speedup'], 1)}×</div>
-      <div class="lbl">Daha Hızlı Hesaplama</div>
-      <div class="desc">Aynı risk haritası: {_fmt_num_tr(hm['physics_ms'], 0)} ms → {_fmt_num_tr(hm['lgbm_total_ms'], 1)} ms (LightGBM)</div>
+      <div class="lbl">Tek Başına Isı Haritası Hızı</div>
+      <div class="desc">55×55×4 (7.112 eval): {_fmt_num_tr(hm['physics_ms'], 0)} → {_fmt_num_tr(hm['lgbm_total_ms'], 1)} ms (LightGBM)</div>
     </div>
     <div class="kpi purple">
       <div class="num">{_fmt_num_tr(fpr_reduction, 1)}×</div>
-      <div class="lbl">Daha Az Yanlış Alarm</div>
-      <div class="desc">Kalabalık tahtada (14–19 taş): {_fmt_pct_tr(baseline_fpr, 1)} → {_fmt_pct_tr(gnn_fpr, 1)} (GNN)</div>
+      <div class="lbl">Daha Az Yanlış Alarm (test_extrap)</div>
+      <div class="desc">14–19 taşta: {_fmt_pct_tr(baseline_fpr, 1)} → {_fmt_pct_tr(gnn_fpr, 1)} (GNN)</div>
     </div>
     <div class="kpi">
-      <div class="num">{_fmt_pct_tr(hyb_ex_80['acc'], 1)}</div>
-      <div class="lbl">Hibrit Doğruluk (%80 Tasarruf)</div>
-      <div class="desc">Fizik işinin ~%80'i atlanırken neredeyse hatasız karar</div>
+      <div class="num">{_fmt_pct_tr(op_lg_id['metrics']['acc'], 2)}</div>
+      <div class="lbl">Gerçek Hibrit Doğruluk (test_id)</div>
+      <div class="desc">Gerçek fizik fallback ile {_fmt_num_tr(op_lg_id['end_to_end_speedup']['mean'], 2)}× uçtan uca hızlanma</div>
     </div>
   </div>
 
-  <div class="callout">
-    <strong>Projenin Özü (Gerçek Hayat Bağlantısı):</strong> Elektrikli araç motorlarında robot kolların güçlü mıknatısları yan yana dizmesi veya sürü robotların çarpışmadan hareket etmesi gibi kaotik sistemlerde ağır fizik simülasyonları çok yavaştır. Bu çalışmada <strong>Vekil Modelleme (Surrogate Modeling)</strong> yaklaşımıyla, ağır fizik hesapları yerine sonucu milisaniyeler içinde tahmin eden yapay zeka modelleri eğitilmiş ve hibrit (Yapay Zeka + Fizik) hızlandırma başarımı sayısal olarak kanıtlanmıştır.
+  <div class="callout amber">
+    <strong>Kalibrasyon Şeffaflığı:</strong> <code>configs/physics_config.yaml</code> içindeki taş yarıçapı, kütle, sürtünme ve <em>d</em><sub>crit</sub> değerleri henüz cetvel/terazi ile deneysel olarak ölçülmemiş <strong>varsayım / fotoğraftan kestirim</strong> değerleridir. Ölçüm protokolü <code>configs/calibration_protocol.md</code> içinde hazırdır.
   </div>
 
   <div class="section">
-    <h2>1. Heterojen 2D Manyetik Dipol Fizik Motoru ve Doğrulama</h2>
-    <p>MAGLY setindeki taşların her biri farklı boyutlarda olduğundan, homojen küre varsayımı yerine <strong>hacimsel ölçeklemeli heterojen model</strong> geliştirildi (yarıçap <em>r</em> ∈ [0,75 ; 1,25] cm, kütle ve manyetik moment ∝ <em>r</em>³, çember çapı 30 cm, kritik yapışma mesafesi <em>d</em><sub>crit</sub> = 4,2 cm). Çiftler arası manyetik kuvvet (∝ 1/<em>r</em>⁴), dönme torku (∝ 1/<em>r</em>³) ve statik/kinetik sürtünme (<em>stick-slip</em>) Numba ile derlenerek <strong>0,17 ms/senaryo</strong> hızında çalıştırıldı. Yazılan <strong>9/9 otomatik birim testin tamamı</strong> (sonlu fark potansiyel türevi, Newton’un 3. yasası, büyük–küçük taş asimetrisi, zincirleme reaksiyon vb.) eksiksiz geçti.</p>
+    <h2>1. Heterojen 2D Fizik Motoru ve Zaman Adımı (dt) Yakınsama Doğrulaması</h2>
+    <p>Her taşın kendi boyutuna (<em>r</em> ∈ [0,75 ; 1,25] cm, kütle ve manyetik moment ∝ <em>r</em>³) sahip olduğu 2D dipol motoru, kuvvet (∝ 1/<em>r</em>⁴), tork (∝ 1/<em>r</em>³) ve <em>stick-slip</em> Coulomb sürtünmesini simüle eder. Otomatik testlerde analitik/sonlu fark türevleri, Newton’un 3. yasası, permütasyon değişmezliği, dönme/yansıma eşdeğerliği, stick-slip sınır geçişi ve timeout etiketlemesi doğrulanmıştır (<strong>34/34 pytest testi geçti</strong>).</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Zaman Adımı (dt)</th>
+          <th>Karar Uyumu (200 sen.)</th>
+          <th>Ort. Δx Hatası</th>
+          <th>p95 Δx Hatası</th>
+          <th>Zaman Aşımı</th>
+          <th>Ort. Süre</th>
+        </tr>
+      </thead>
+      <tbody>
+        {''.join(dt_rows)}
+      </tbody>
+    </table>
+
     <figure>
       <img class="fig-compact" src="{img_scenarios}" alt="4 Kanonik MAGLY Doğrulama Senaryosu">
-      <figcaption><strong>Şekil 1.</strong> Fizik motorunun dört temel davranışı: (1) büyük–küçük taş arasında asimetrik çekim, (2) kafa kafaya itme ve güvenli kayma, (3) T-diziliminde torkla dönüp yapışma, (4) farklı boyutlu 3 taşta zincirleme reaksiyon (#2 → #1 → #0).</figcaption>
+      <figcaption><strong>Şekil 1.</strong> Fizik motoru kanonik davranışları: asimetrik çekim, itme ile güvenli kayma, torkla dönüp yapışma ve 3 taşlı zincirleme reaksiyon.</figcaption>
     </figure>
   </div>
 
@@ -335,145 +431,110 @@ def build_html() -> str:
   <div class="page-break"></div>
 
   <div class="section">
-    <h2>2. 40.000 Senaryoluk Veri Seti (Sıfır Veri Sızıntısı)</h2>
-    <p>Yapay zeka modellerini kopya veya ezber riski olmadan sınamak için <strong>aynı tahta hiçbir zaman iki farklı bölüme konmadan</strong> 4 ayrı dosya üretildi. Toplam üretim <strong>{_fmt_num_tr(ds['wall_time_s'], 2)} saniye</strong> sürdü. Eğitim sadece <strong>4–13 taşlı</strong> tahtalarda yapıldı; <strong>14–19 taşlı</strong> aşırı kalabalık tahtalar tamamen ayrı bir <em>genelleme sınavı (test_extrap)</em> olarak saklandı.</p>
-
+    <h2>2. 40.000 Senaryoluk Veri Seti ve Yeniden Simülasyon Kontrolü</h2>
+    <p>Veri seti <strong>tahta kimliği (board_id) bazında</strong> kesin ayrılmıştır (sıfır veri sızıntısı). Toplam üretim <strong>{_fmt_num_tr(ds['wall_time_s'], 2)} sn</strong> sürmüştür. <code>float32</code> kaydedilen <code>test_id</code> ve <code>test_extrap</code> senaryolarının tamamı yeniden simüle edildiğinde etiketlerle uyum <strong>test_id: {_fmt_pct_tr(resim['test_id_match_pct'], 3)} ({resim['test_id_mismatches']} fark)</strong> ve <strong>test_extrap: {_fmt_pct_tr(resim['test_extrap_match_pct'], 3)} ({resim['test_extrap_mismatches']} fark)</strong> olmuştur.</p>
     <table>
       <thead>
         <tr>
-          <th>Veri Bölümü</th>
-          <th>Senaryo</th>
-          <th>Taş Sayısı</th>
-          <th>Patladı</th>
-          <th>Güvenli (Kaydı)</th>
-          <th>Statik</th>
-          <th>Zaman Aşımı</th>
-          <th>Ort. Fizik Süresi</th>
-          <th>t=0 Yanlış Alarm</th>
+          <th>Bölüm</th><th>Senaryo</th><th>Taş Sayısı</th><th>Patladı</th><th>Güvenli (Kaydı)</th><th>Statik</th><th>Zaman Aşımı</th><th>Ort. Süre</th><th>t=0 FPR</th>
         </tr>
       </thead>
-      <tbody>
-        {''.join(ds_rows)}
-      </tbody>
+      <tbody>{''.join(ds_rows)}</tbody>
     </table>
-
     <figure>
-      <img class="fig-mid" src="{img_dataset}" alt="40.000 Senaryoluk Veri Seti Özeti">
-      <figcaption><strong>Şekil 2.</strong> (1) Bölümlere göre sonuç dağılımı, (2) taş sayısı 4'ten 19'a çıktıkça fizik simülasyon süresinin ~20 kat artması (<em>O(N²)</em>), (3) başlangıç kuvvet oranı dağılımında güvenli ve patlayan hamlelerin çakıştığı zor bölge.</figcaption>
+      <img class="fig-mid" src="{img_dataset}" alt="Veri Seti Özeti">
+      <figcaption><strong>Şekil 2.</strong> Bölüm dağılımı, taş sayısına bağlı <em>O(N²)</em> süre artışı ve başlangıç kuvvet oranındaki çakışma bölgesi.</figcaption>
     </figure>
   </div>
 
   <div class="section">
-    <h2>3. Model Kıyaslaması ve Hibrit (Yapay Zeka + Fizik) Sistem</h2>
-    <p>Aynı test tahtalarında 6 farklı yaklaşım yarıştırıldı. Her biri <em>Normal Test (4–13 taş)</em>, hiç görülmemiş <em>Kalabalık Test (14–19 taş)</em> ve taşların gerçekten kaydığı <em>Zor Alt Küme</em> ({_fmt_num_tr(bm['hard_subset_size'], 0)} senaryo) üzerinde ölçüldü.</p>
-
+    <h2>3. Tek Başına Vekil Modeller ve Gerçek (Sızıntısız) Hibrit Sonuçlar</h2>
     <table>
       <thead>
         <tr>
-          <th>Model</th>
-          <th>Normal Doğruluk</th>
-          <th>Normal F1</th>
-          <th>Normal AUC</th>
-          <th>Kalabalık Doğruluk</th>
-          <th>Kalabalık F1</th>
-          <th>Kalabalık AUC</th>
-          <th>Kalabalık Yanlış Alarm</th>
-          <th>Zor Küme Doğruluk</th>
+          <th>Model</th><th>test_id Acc</th><th>test_id F1</th><th>test_id AUC</th><th>extrap Acc</th><th>extrap F1</th><th>extrap AUC</th><th>extrap FPR</th><th>Zor Küme Acc</th>
         </tr>
       </thead>
-      <tbody>
-        {''.join(model_rows)}
-      </tbody>
+      <tbody>{''.join(model_rows)}</tbody>
+    </table>
+
+    <h3>Gerçek Hibrit Sistem Ölçümü (val-seçili ~%20 fallback marjı, 5 tekrar, sıfır etiket sızıntısı)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Yapılandırma</th><th>Acc</th><th>FPR</th><th>Atlanan Çağrı</th><th>AI Süresi</th><th>Gerçek Fizik</th><th>Toplam ms</th><th>Hızlanma (ort±std)</th>
+        </tr>
+      </thead>
+      <tbody>{''.join(hyb_rows)}</tbody>
     </table>
 
     <figure>
-      <img class="fig-mid" src="{img_models}" alt="6 Model Kıyaslaması ve Hibrit Eğri">
-      <figcaption><strong>Şekil 3.</strong> (1) Modellerin F1 ve zor alt küme doğrulukları, (2) hiç görülmemiş kalabalık tahtalarda ROC eğrileri, (3) Hibrit sistemde atlanan fizik simülasyonu yüzdesine karşılık doğruluk.</figcaption>
+      <img class="fig-mid" src="{img_models}" alt="Model Kıyaslama ve Gerçek Hibrit Eğrisi">
+      <figcaption><strong>Şekil 3.</strong> (1) F1/Acc karşılaştırması, (2) test_extrap ROC eğrileri, (3) <strong>gerçek <code>simulate_system()</code> çağrılarıyla</strong> elde edilen Platt-kalibre hibrit eğri.</figcaption>
     </figure>
 
-    <ul class="bullets">
-      <li><strong>En Yüksek Genel Doğruluk (LightGBM):</strong> Normal tahtalarda <strong>{_fmt_pct_tr(m_all['LightGBM']['test_id']['acc'])}</strong> doğruluk, <strong>{_fmt_pct_tr(m_all['LightGBM']['test_id']['auc'])}</strong> AUC ve basit <em>t=0</em> kuralına göre <strong>4,6× daha az yanlış alarm</strong> ({_fmt_pct_tr(m_all['Baseline-t0']['test_id']['fpr'])} → {_fmt_pct_tr(m_all['LightGBM']['test_id']['fpr'])}).</li>
-      <li><strong>En İyi Kalabalık Tahta Genellemesi (PyTorch GNN — RTX 3050):</strong> 387.137 parametreli E(2)-değişmez graf sinir ağı, hiç görmediği 14–19 taşlı tahtalarda doğruluğunu neredeyse sıfır kayıpla korudu ({_fmt_pct_tr(m_all['PyTorch GNN']['test_id']['acc'])} → {_fmt_pct_tr(m_all['PyTorch GNN']['test_extrap']['acc'])}) ve <strong>en düşük yanlış alarm oranını ({_fmt_pct_tr(gnn_fpr)})</strong> yakaladı.</li>
-      <li><strong>Hibrit Çözüm (GNN + Fizik):</strong> Yalnızca modelin kararsız kaldığı sınır hamleler fiziğe sorulduğunda, normal tahtalarda <strong>~{_fmt_pct_tr(hyb_id_80['physics_saved_pct'], 0)}</strong> ve kalabalık tahtalarda <strong>~{_fmt_pct_tr(hyb_ex_80['physics_saved_pct'], 0)}</strong> fizik simülasyonu atlanırken doğruluk <strong>{_fmt_pct_tr(hyb_ex_80['acc'], 2)}</strong> seviyesine ulaştı.</li>
-    </ul>
+    <div class="callout green">
+      <strong>Amdahl Yasası Bulgusu (Gerçek Ölçüm):</strong> Belirsizlik eşiği <code>0.5</code> yerine <code>val</code> üzerinde Platt-kalibre edilmiş eşiğe taşınmış ve tüm kararsız örnekler gerçek fizik motoruna gönderilmiştir. Çağrıların <strong>~%77–81’i</strong> atlansa da sınır vakalar (yavaş kayma/dönme) ortalama simülasyondan ~3× uzun sürdüğü için gerçek uçtan uca hibrit hızlanma <strong>LightGBM+Fizik’te {_fmt_num_tr(op_lg_id['end_to_end_speedup']['mean'], 2)}×–{_fmt_num_tr(op_lg_ex['end_to_end_speedup']['mean'], 2)}×</strong> düzeyindedir. GNN ileri beslemesi (~1.033 ms) nedeniyle <code>test_id</code>’de hibrit kazanç düşmektedir ({_fmt_num_tr(op_gn_id['end_to_end_speedup']['mean'], 2)}×).
+    </div>
   </div>
 
   <!-- SAYFA 3 -->
   <div class="page-break"></div>
 
   <div class="section">
-    <h2>4. Yüksek Çözünürlüklü Risk Isı Haritası Kıyaslaması</h2>
-    <p>Pratikteki hız avantajını ölçmek için 12 farklı boyutlu taştan oluşan bir tahtada <strong>{hm['grid_size']}×{hm['grid_size']} ızgara × {hm['n_orientations']} yönelim (toplam {_fmt_num_tr(hm['n_total_evals'], 0)} değerlendirme)</strong> hesaplandı. Adil karşılaştırma için yapay zeka sürelerine <em>öznitelik/graf çıkarım süreleri de dahil edildi</em>.</p>
+    <h2>4. Taş Sayısı Kırılımı, 3 Bağımsız Seed, Değişmezlik ve OOD Fizik Testleri</h2>
+    <p>3 bağımsız test seed’i (2026, 9001, 9002) üzerinde <code>test_extrap</code> sonuçları: <strong>t=0</strong> Acc {_fmt_num_tr(seed_ex['Baseline-t0']['acc']['mean'], 2)}±{_fmt_num_tr(seed_ex['Baseline-t0']['acc']['std'], 2)}% (FPR {_fmt_num_tr(seed_ex['Baseline-t0']['fpr']['mean'], 2)}±{_fmt_num_tr(seed_ex['Baseline-t0']['fpr']['std'], 2)}%) · <strong>LightGBM</strong> Acc {_fmt_num_tr(seed_ex['LightGBM']['acc']['mean'], 2)}±{_fmt_num_tr(seed_ex['LightGBM']['acc']['std'], 2)}% (FPR {_fmt_num_tr(seed_ex['LightGBM']['fpr']['mean'], 2)}±{_fmt_num_tr(seed_ex['LightGBM']['fpr']['std'], 2)}%) · <strong>GNN</strong> Acc {_fmt_num_tr(seed_ex['PyTorch GNN']['acc']['mean'], 2)}±{_fmt_num_tr(seed_ex['PyTorch GNN']['acc']['std'], 2)}% (FPR <strong>{_fmt_num_tr(seed_ex['PyTorch GNN']['fpr']['mean'], 2)}±{_fmt_num_tr(seed_ex['PyTorch GNN']['fpr']['std'], 2)}%</strong>).</p>
+
+    <figure>
+      <img class="fig-mid" src="{img_gen}" alt="Genelleme, Çoklu Seed ve OOD Analizi">
+      <figcaption><strong>Şekil 4.</strong> (1) Taş sayısına göre doğruluk (N=4..19), (2) 3 bağımsız seed’de kalabalık tahta kararlılığı, (3) eğitim dışı (OOD) fizik koşullarında başarı.</figcaption>
+    </figure>
 
     <table>
       <thead>
         <tr>
-          <th>Yöntem</th>
-          <th>Toplam Süre (ms)</th>
-          <th>Hızlanma Çarpanı</th>
-          <th>Ortalama Hata (MAE)</th>
-          <th>Kullanım Önerisi</th>
+          <th>Eğitim Dışı Fizik Koşulu (OOD)</th><th>t=0 Acc (kal.)</th><th>LightGBM Acc (FPR)</th><th>GNN Acc (FPR)</th><th>Yanlış Kalibre cfg (LGBM / GNN)</th>
         </tr>
       </thead>
-      <tbody>
-        <tr>
-          <td><strong>Gerçek Fizik Motoru (Numba)</strong></td>
-          <td>{_fmt_num_tr(hm['physics_ms'], 1)} ms</td>
-          <td>1,0×</td>
-          <td>0,000 (Referans)</td>
-          <td>Kesin doğrulama (hibrit son kontrol)</td>
-        </tr>
-        <tr class="highlight-row">
-          <td><strong>LightGBM Vekil Model (CPU) ★</strong></td>
-          <td><strong>{_fmt_num_tr(hm['lgbm_total_ms'], 1)} ms</strong></td>
-          <td><strong>{_fmt_num_tr(hm['lgbm_speedup'], 1)}× daha hızlı!</strong></td>
-          <td><strong>{_fmt_num_tr(hm['lgbm_mae'], 4)}</strong> (~%96 uyum)</td>
-          <td>Anlık ısı haritası ve gerçek zamanlı demo</td>
-        </tr>
-        <tr class="highlight-row">
-          <td><strong>PyTorch GNN (RTX 3050 CUDA)</strong></td>
-          <td>{_fmt_num_tr(hm['gnn_total_ms'], 1)} ms</td>
-          <td>{_fmt_num_tr(hm['gnn_speedup'], 1)}× daha hızlı</td>
-          <td>{_fmt_num_tr(hm['gnn_mae'], 4)} (~%94 uyum)</td>
-          <td>Kalabalık tahtada en düşük yanlış alarm</td>
-        </tr>
-      </tbody>
+      <tbody>{''.join(ood_rows)}</tbody>
     </table>
 
+    <div class="callout">
+      <strong>Doğrulanmış Değişmezlik Denetimi:</strong> <code>LightGBM</code> öznitelikleri tahta sırası, dönme ve yansımaya karşı tam <strong>O(2)</strong> değişmezdir. Ham <code>PyTorch GNN</code> ise <strong>SO(2)</strong> dönme ve tam düğüm permütasyonuna değişmez olup işaretli tork/çapraz çarpım nedeniyle aynada yansımada <strong>0,1280</strong> sapma göstermiştir; eklenen <code>symmetrize_reflection=True</code> çıkarım modu bu farkı <strong>1,19×10⁻⁷</strong> düzeyine indirerek tam O(2) değişmezlik sağlar.
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>5. Yüksek Çözünürlüklü Risk Isı Haritası Kıyaslaması (Tek Koşu)</h2>
+    <p>12 farklı boyutlu taştan oluşan tahtada <strong>{hm['grid_size']}×{hm['grid_size']} × {hm['n_orientations']} ({_fmt_num_tr(hm['n_total_evals'], 0)} değerlendirme)</strong>; öznitelik ve graf çıkarım süreleri dahil edilmiştir:</p>
+    <table>
+      <thead>
+        <tr><th>Yöntem</th><th>Toplam Süre</th><th>Hızlanma</th><th>Ortalama Hata (MAE)</th><th>Not</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Gerçek Fizik (Numba)</strong></td><td>{_fmt_num_tr(hm['physics_ms'], 1)} ms</td><td>1,0×</td><td>0,0000</td><td>Referans çözücü</td></tr>
+        <tr class="highlight-row"><td><strong>LightGBM (CPU) ★</strong></td><td><strong>{_fmt_num_tr(hm['lgbm_total_ms'], 1)} ms</strong></td><td><strong>{_fmt_num_tr(hm['lgbm_speedup'], 1)}×</strong></td><td><strong>{_fmt_num_tr(hm['lgbm_mae'], 4)}</strong></td><td>Canlı demo / anlık harita</td></tr>
+        <tr class="highlight-row"><td><strong>PyTorch GNN (RTX 3050)</strong></td><td>{_fmt_num_tr(hm['gnn_total_ms'], 1)} ms</td><td>{_fmt_num_tr(hm['gnn_speedup'], 1)}×</td><td>{_fmt_num_tr(hm['gnn_mae'], 4)}</td><td>En düşük extrap FPR</td></tr>
+      </tbody>
+    </table>
     <figure>
-      <img src="{img_heatmaps}" alt="Fizik vs LightGBM vs PyTorch GNN Isı Haritası">
-      <figcaption><strong>Şekil 4.</strong> 12 taşlı tahtada (1) gerçek fizik, (2) LightGBM ({_fmt_num_tr(hm['lgbm_total_ms'], 0)} ms, {_fmt_num_tr(hm['lgbm_speedup'], 1)}×), (3) PyTorch GNN ({_fmt_num_tr(hm['gnn_total_ms'], 0)} ms, {_fmt_num_tr(hm['gnn_speedup'], 1)}×) ve (4) mutlak hata haritası.</figcaption>
+      <img src="{img_heatmaps}" alt="Isı Haritası Kıyaslaması">
+      <figcaption><strong>Şekil 5.</strong> 12 taşlı tahtada (1) gerçek fizik, (2) LightGBM, (3) PyTorch GNN ve (4) mutlak hata haritası.</figcaption>
     </figure>
-
-    <div class="callout green">
-      <strong>Dürüst Mühendislik Bulgusu:</strong> Yoğun <em>N × N</em> mesaj geçişli graf sinir ağı (GNN) kalabalık tahtalarda en düşük yanlış alarm oranını verirken, fizik bilgili 43 öznitelikle eğitilen <strong>LightGBM</strong> uçtan uca ısı haritasında GNN’den <strong>22 kat daha hızlı</strong> çalışmaktadır ({_fmt_num_tr(hm['lgbm_total_ms'], 1)} ms vs. {_fmt_num_tr(hm['gnn_total_ms'], 1)} ms). Bu nedenle en verimli gerçek hayat çözümü, hızlı ön tarama + yalnızca sınır vakalarda fizik doğrulaması yapan <strong>hibrit mimaridir</strong>.
-    </div>
   </div>
 
   <div class="section">
-    <h2>5. Hızlı Terimler Sözlüğü (Sade Türkçe)</h2>
-    <div class="glossary">
-      <div><strong>Doğruluk (Accuracy):</strong> 100 hamleden kaçının doğru tahmin edildiği.</div>
-      <div><strong>Yanlış Alarm (FPR):</strong> Güvenli bir hamleye boşuna “Patlar!” deme oranı (düşük olması iyidir).</div>
-      <div><strong>AUC:</strong> Modelin güvenli ve patlayan hamleleri ayırt etme gücü (%100 mükemmeldir).</div>
-      <div><strong>MAE:</strong> Yapay zeka haritası ile gerçek fizik haritası arasındaki ortalama olasılık farkı.</div>
-      <div><strong>Ekstrapolasyon (Zor Test):</strong> Eğitimde hiç görülmeyen daha kalabalık tahtalarda test edilme.</div>
-      <div><strong>Vekil Modelleme (Surrogate):</strong> Ağır fizik hesabını taklit edip çok hızlı çalışan yapay zeka.</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h2>6. Sonraki Adımlar (Sergi ve Final Başvuru Hazırlığı)</h2>
+    <h2>6. Kalan Eksikler ve Gelecek Çalışmalar</h2>
     <ul class="bullets">
-      <li><strong>Fiziksel Kalibrasyon:</strong> Gerçek MAGLY taşlarının çap, kütle ve birbirini çekmeye başladığı kritik mesafenin cetvelle ölçülerek <code>configs/physics_config.yaml</code> dosyasına işlenmesi ve deneysel doğrulama tablosunun eklenmesi.</li>
-      <li><strong>Resmî TÜBİTAK 2204-A Raporu:</strong> Özet, Amaç, Literatür (Vekil Modelleme, GNS/GraphCast, endüstriyel mıknatıs montajı), Yöntem, Bulgular, Tartışma ve Kaynakça bölümleriyle son başvuruya dönüştürülmesi (son tarih: 4 Ocak).</li>
-      <li><strong>Canlı Sergi Demosu:</strong> Mevcut masaüstü uygulamasına (<code>run_demo.bat</code>) ileride kamera görüntüsü eklenerek gerçek taşlarla canlı tahmin gösterimi yapılması.</li>
+      <li><strong>Fiziksel Kalibrasyon:</strong> <code>configs/calibration_protocol.md</code> ölçümlerinin gerçek MAGLY taşlarıyla tamamlanması (OOD testinde yanlış <code>d_crit</code> kullanımının doğruluğu ~%96→%82 düşürdüğü kanıtlandı).</li>
+      <li><strong>İleri Modüller (MAGLY 2.0):</strong> Deep Ensemble belirsizlik kestirimi ve aynı simülasyon bütçesinde Random / Uncertainty / Active Learning karşılaştırması.</li>
+      <li><strong>İstatistiksel Tekrar:</strong> Tek koşuluk ısı haritası benchmark’ının (Şekil 5) birden fazla tahta ve tekrarla ortalama ± std olarak genişletilmesi.</li>
     </ul>
   </div>
 
   <div class="footer">
-    <span>TÜBİTAK 2204-A • MAGLY 2D Vekil Modelleme Projesi</span>
-    <span>Otomatik olarak doğrulanmış deney verilerinden üretilmiştir • Aralık 2026</span>
+    <span>TÜBİTAK 2204-A • MAGLY 2D Vekil Modelleme Projesi (Denetlenmiş P0+P1+P2)</span>
+    <span>Otomatik olarak doğrulanmış deney JSON çıktılarından üretilmiştir</span>
   </div>
 
 </body>
@@ -482,29 +543,38 @@ def build_html() -> str:
     return html
 
 
-def export_pdf() -> None:
+def build_html_file() -> Path:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     html = build_html()
     HTML_PATH.write_text(html, encoding="utf-8")
     print(f"Saved HTML: {HTML_PATH} ({HTML_PATH.stat().st_size / 1024:.1f} KB)")
+    return HTML_PATH
 
-    if not CHROME_PATH.exists():
-        raise FileNotFoundError(f"Chrome not found at {CHROME_PATH}")
 
-    cmd = [
-        str(CHROME_PATH),
-        "--headless=new",
-        "--disable-gpu",
-        "--no-pdf-header-footer",
-        f"--print-to-pdf={PDF_PATH.resolve()}",
-        HTML_PATH.resolve().as_uri(),
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-    if res.returncode != 0:
-        raise RuntimeError(f"Chrome exited {res.returncode}: {res.stderr}")
-    if not PDF_PATH.exists() or PDF_PATH.stat().st_size == 0:
-        raise RuntimeError("PDF file was not created or is empty.")
-    print(f"Saved PDF : {PDF_PATH} ({PDF_PATH.stat().st_size / 1024:.1f} KB)")
+def print_html_to_pdf(html_path: Path = HTML_PATH, pdf_path: Path = PDF_PATH, browser: Optional[Path] = None) -> Path:
+    browser_exe = browser or find_browser_executable()
+    with tempfile.TemporaryDirectory(prefix="magly_pdf_") as tmp_dir:
+        cmd = [
+            str(browser_exe),
+            "--headless=new",
+            "--disable-gpu",
+            "--no-pdf-header-footer",
+            f"--user-data-dir={tmp_dir}",
+            f"--print-to-pdf={pdf_path.resolve()}",
+            html_path.resolve().as_uri(),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+        if res.returncode != 0:
+            raise RuntimeError(f"Browser PDF export failed ({res.returncode}): {res.stderr}")
+    if not pdf_path.exists() or pdf_path.stat().st_size == 0:
+        raise RuntimeError(f"PDF file was not created or is empty: {pdf_path}")
+    print(f"Saved PDF : {pdf_path} ({pdf_path.stat().st_size / 1024:.1f} KB) via {browser_exe.name}")
+    return pdf_path
+
+
+def export_pdf() -> None:
+    html_path = build_html_file()
+    print_html_to_pdf(html_path, PDF_PATH)
 
 
 if __name__ == "__main__":

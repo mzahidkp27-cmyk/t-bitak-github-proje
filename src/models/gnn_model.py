@@ -84,7 +84,11 @@ class MessagePassingLayer(nn.Module):
 
 
 class MaglyGNN(nn.Module):
-    """E(2)-invariant, permutation-invariant Graph Neural Network for MAGLY risk prediction."""
+    """SO(2) rotation-invariant and node-permutation-invariant GNN for MAGLY risk prediction.
+
+    Exact O(2) (rotation + mirror reflection) invariance can be enforced at inference via
+    predict_gnn_probs(..., symmetrize_reflection=True).
+    """
 
     def __init__(
         self,
@@ -222,8 +226,28 @@ def load_or_build_graphs(cfg: PhysicsConfig) -> Dict[str, Tuple[np.ndarray, np.n
         nf, ef, nm = extract_graph_tensors(d["pos"], d["theta"], d["radii"], d["n_stones"], cfg)
         y = d["exploded"].astype(np.float32)
         out[s] = (nf, ef, nm, y)
-    print(f"Built E(2)-invariant graph tensors for 40,000 samples in {time.perf_counter()-t0:.2f}s")
+    print(f"Built SO(2)-invariant graph tensors for 40,000 samples in {time.perf_counter()-t0:.2f}s")
     return out
+
+
+def _forward_probs_from_graphs(
+    nf: np.ndarray,
+    ef: np.ndarray,
+    nm: np.ndarray,
+    model: MaglyGNN,
+    device: torch.device,
+    batch_size: int,
+) -> np.ndarray:
+    m = nf.shape[0]
+    logits_out = np.zeros(m, dtype=np.float32)
+    with torch.no_grad():
+        for start in range(0, m, batch_size):
+            end = min(start + batch_size, m)
+            t_nf = torch.from_numpy(nf[start:end]).to(device, non_blocking=True)
+            t_ef = torch.from_numpy(ef[start:end]).to(device, non_blocking=True)
+            t_nm = torch.from_numpy(nm[start:end]).to(device, non_blocking=True)
+            logits_out[start:end] = model(t_nf, t_ef, t_nm).cpu().numpy()
+    return logits_out
 
 
 def predict_gnn_probs(
@@ -235,21 +259,27 @@ def predict_gnn_probs(
     cfg: PhysicsConfig,
     device: torch.device,
     batch_size: int = 512,
+    symmetrize_reflection: bool = False,
 ) -> np.ndarray:
-    """Fast batched inference helper returning explosion probabilities for arbitrary scenarios."""
-    nf, ef, nm = extract_graph_tensors(pos, theta, radii, n_stones, cfg)
+    """Fast batched inference returning explosion probabilities for arbitrary scenarios.
+
+    When symmetrize_reflection=True, averages logits from the original and y-axis mirrored
+    configurations to enforce exact O(2) (rotation + reflection) invariance.
+    """
     model.eval()
-    m = nf.shape[0]
-    preds = np.zeros(m, dtype=np.float32)
-    with torch.no_grad():
-        for start in range(0, m, batch_size):
-            end = min(start + batch_size, m)
-            t_nf = torch.from_numpy(nf[start:end]).to(device, non_blocking=True)
-            t_ef = torch.from_numpy(ef[start:end]).to(device, non_blocking=True)
-            t_nm = torch.from_numpy(nm[start:end]).to(device, non_blocking=True)
-            logits = model(t_nf, t_ef, t_nm)
-            preds[start:end] = torch.sigmoid(logits).cpu().numpy()
-    return preds
+    nf, ef, nm = extract_graph_tensors(pos, theta, radii, n_stones, cfg)
+    logits = _forward_probs_from_graphs(nf, ef, nm, model, device, batch_size)
+
+    if symmetrize_reflection:
+        pos_m = np.array(pos, dtype=np.float32, copy=True)
+        pos_m[..., 0] = -pos_m[..., 0]
+        theta_m = np.array(theta, dtype=np.float32, copy=True)
+        theta_m = np.mod(math.pi - theta_m, 2.0 * math.pi).astype(np.float32)
+        nf_m, ef_m, nm_m = extract_graph_tensors(pos_m, theta_m, radii, n_stones, cfg)
+        logits_m = _forward_probs_from_graphs(nf_m, ef_m, nm_m, model, device, batch_size)
+        logits = 0.5 * (logits + logits_m)
+
+    return (1.0 / (1.0 + np.exp(-np.clip(logits, -40.0, 40.0)))).astype(np.float32)
 
 
 def load_trained_gnn(
