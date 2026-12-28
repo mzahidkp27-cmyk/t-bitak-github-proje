@@ -25,3 +25,4 @@ outputs/models/random_forest.joblib
 outputs/models/tabular_features.npz
 outputs/models/*_preds.npz
 outputs/MAGLY_Sonuc_Raporu.html
+outputs/TUBITAK_2204A_Proje_Raporu.html
