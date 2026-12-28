@@ -1,0 +1,1167 @@
+{
+  "thresholds_from_val": {
+    "LightGBM": 0.575,
+    "PyTorch GNN": 0.715
+  },
+  "per_stone_count": [
+    {
+      "n_stones": 4,
+      "split": "test_id",
+      "n_samples": 584,
+      "exploded_pct": 34.1,
+      "Baseline-t0": {
+        "n": 584,
+        "exploded_pct": 34.1,
+        "acc": 91.61,
+        "f1": 89.04,
+        "auc": 94.98,
+        "fpr": 12.73,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 584,
+        "exploded_pct": 34.1,
+        "acc": 97.6,
+        "f1": 96.52,
+        "auc": 99.84,
+        "fpr": 2.34,
+        "fnr": 2.51
+      },
+      "PyTorch GNN": {
+        "n": 584,
+        "exploded_pct": 34.1,
+        "acc": 96.92,
+        "f1": 95.45,
+        "auc": 99.76,
+        "fpr": 2.08,
+        "fnr": 5.03
+      }
+    },
+    {
+      "n_stones": 5,
+      "split": "test_id",
+      "n_samples": 320,
+      "exploded_pct": 44.7,
+      "Baseline-t0": {
+        "n": 320,
+        "exploded_pct": 44.7,
+        "acc": 92.81,
+        "f1": 92.56,
+        "auc": 96.6,
+        "fpr": 12.99,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 320,
+        "exploded_pct": 44.7,
+        "acc": 98.12,
+        "f1": 97.89,
+        "auc": 99.84,
+        "fpr": 1.13,
+        "fnr": 2.8
+      },
+      "PyTorch GNN": {
+        "n": 320,
+        "exploded_pct": 44.7,
+        "acc": 96.25,
+        "f1": 95.74,
+        "auc": 99.51,
+        "fpr": 2.26,
+        "fnr": 5.59
+      }
+    },
+    {
+      "n_stones": 6,
+      "split": "test_id",
+      "n_samples": 440,
+      "exploded_pct": 43.2,
+      "Baseline-t0": {
+        "n": 440,
+        "exploded_pct": 43.2,
+        "acc": 93.41,
+        "f1": 92.91,
+        "auc": 96.47,
+        "fpr": 11.6,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 440,
+        "exploded_pct": 43.2,
+        "acc": 97.5,
+        "f1": 97.11,
+        "auc": 99.69,
+        "fpr": 2.4,
+        "fnr": 2.63
+      },
+      "PyTorch GNN": {
+        "n": 440,
+        "exploded_pct": 43.2,
+        "acc": 95.91,
+        "f1": 95.24,
+        "auc": 99.63,
+        "fpr": 3.2,
+        "fnr": 5.26
+      }
+    },
+    {
+      "n_stones": 7,
+      "split": "test_id",
+      "n_samples": 344,
+      "exploded_pct": 50.6,
+      "Baseline-t0": {
+        "n": 344,
+        "exploded_pct": 50.6,
+        "acc": 91.57,
+        "f1": 92.31,
+        "auc": 95.92,
+        "fpr": 17.06,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 344,
+        "exploded_pct": 50.6,
+        "acc": 97.97,
+        "f1": 97.98,
+        "auc": 99.61,
+        "fpr": 1.76,
+        "fnr": 2.3
+      },
+      "PyTorch GNN": {
+        "n": 344,
+        "exploded_pct": 50.6,
+        "acc": 95.06,
+        "f1": 95.16,
+        "auc": 99.3,
+        "fpr": 5.88,
+        "fnr": 4.02
+      }
+    },
+    {
+      "n_stones": 8,
+      "split": "test_id",
+      "n_samples": 288,
+      "exploded_pct": 53.1,
+      "Baseline-t0": {
+        "n": 288,
+        "exploded_pct": 53.1,
+        "acc": 92.01,
+        "f1": 93.01,
+        "auc": 95.97,
+        "fpr": 17.04,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 288,
+        "exploded_pct": 53.1,
+        "acc": 96.88,
+        "f1": 97.09,
+        "auc": 99.77,
+        "fpr": 4.44,
+        "fnr": 1.96
+      },
+      "PyTorch GNN": {
+        "n": 288,
+        "exploded_pct": 53.1,
+        "acc": 96.53,
+        "f1": 96.67,
+        "auc": 99.46,
+        "fpr": 1.48,
+        "fnr": 5.23
+      }
+    },
+    {
+      "n_stones": 9,
+      "split": "test_id",
+      "n_samples": 424,
+      "exploded_pct": 55.9,
+      "Baseline-t0": {
+        "n": 424,
+        "exploded_pct": 55.9,
+        "acc": 90.33,
+        "f1": 92.04,
+        "auc": 93.1,
+        "fpr": 21.93,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 424,
+        "exploded_pct": 55.9,
+        "acc": 96.93,
+        "f1": 97.29,
+        "auc": 99.56,
+        "fpr": 4.81,
+        "fnr": 1.69
+      },
+      "PyTorch GNN": {
+        "n": 424,
+        "exploded_pct": 55.9,
+        "acc": 96.7,
+        "f1": 97.05,
+        "auc": 99.42,
+        "fpr": 3.74,
+        "fnr": 2.95
+      }
+    },
+    {
+      "n_stones": 10,
+      "split": "test_id",
+      "n_samples": 328,
+      "exploded_pct": 60.7,
+      "Baseline-t0": {
+        "n": 328,
+        "exploded_pct": 60.7,
+        "acc": 92.99,
+        "f1": 94.54,
+        "auc": 95.54,
+        "fpr": 17.83,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 328,
+        "exploded_pct": 60.7,
+        "acc": 96.34,
+        "f1": 97.0,
+        "auc": 99.37,
+        "fpr": 5.43,
+        "fnr": 2.51
+      },
+      "PyTorch GNN": {
+        "n": 328,
+        "exploded_pct": 60.7,
+        "acc": 94.51,
+        "f1": 95.43,
+        "auc": 98.88,
+        "fpr": 5.43,
+        "fnr": 5.53
+      }
+    },
+    {
+      "n_stones": 11,
+      "split": "test_id",
+      "n_samples": 528,
+      "exploded_pct": 62.5,
+      "Baseline-t0": {
+        "n": 528,
+        "exploded_pct": 62.5,
+        "acc": 90.91,
+        "f1": 93.22,
+        "auc": 94.13,
+        "fpr": 24.24,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 528,
+        "exploded_pct": 62.5,
+        "acc": 95.45,
+        "f1": 96.37,
+        "auc": 99.44,
+        "fpr": 6.57,
+        "fnr": 3.33
+      },
+      "PyTorch GNN": {
+        "n": 528,
+        "exploded_pct": 62.5,
+        "acc": 94.51,
+        "f1": 95.64,
+        "auc": 99.0,
+        "fpr": 8.59,
+        "fnr": 3.64
+      }
+    },
+    {
+      "n_stones": 12,
+      "split": "test_id",
+      "n_samples": 440,
+      "exploded_pct": 68.6,
+      "Baseline-t0": {
+        "n": 440,
+        "exploded_pct": 68.6,
+        "acc": 92.05,
+        "f1": 94.52,
+        "auc": 96.27,
+        "fpr": 25.36,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 440,
+        "exploded_pct": 68.6,
+        "acc": 97.27,
+        "f1": 98.03,
+        "auc": 99.7,
+        "fpr": 5.8,
+        "fnr": 1.32
+      },
+      "PyTorch GNN": {
+        "n": 440,
+        "exploded_pct": 68.6,
+        "acc": 96.82,
+        "f1": 97.66,
+        "auc": 99.57,
+        "fpr": 2.9,
+        "fnr": 3.31
+      }
+    },
+    {
+      "n_stones": 13,
+      "split": "test_id",
+      "n_samples": 304,
+      "exploded_pct": 70.7,
+      "Baseline-t0": {
+        "n": 304,
+        "exploded_pct": 70.7,
+        "acc": 90.46,
+        "f1": 93.68,
+        "auc": 92.99,
+        "fpr": 32.58,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 304,
+        "exploded_pct": 70.7,
+        "acc": 95.39,
+        "f1": 96.77,
+        "auc": 98.72,
+        "fpr": 10.11,
+        "fnr": 2.33
+      },
+      "PyTorch GNN": {
+        "n": 304,
+        "exploded_pct": 70.7,
+        "acc": 94.08,
+        "f1": 95.81,
+        "auc": 98.77,
+        "fpr": 10.11,
+        "fnr": 4.19
+      }
+    },
+    {
+      "n_stones": 14,
+      "split": "test_extrap",
+      "n_samples": 560,
+      "exploded_pct": 76.2,
+      "Baseline-t0": {
+        "n": 560,
+        "exploded_pct": 76.2,
+        "acc": 93.39,
+        "f1": 95.85,
+        "auc": 95.77,
+        "fpr": 27.82,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 560,
+        "exploded_pct": 76.2,
+        "acc": 95.54,
+        "f1": 97.04,
+        "auc": 99.46,
+        "fpr": 6.02,
+        "fnr": 3.98
+      },
+      "PyTorch GNN": {
+        "n": 560,
+        "exploded_pct": 76.2,
+        "acc": 95.18,
+        "f1": 96.77,
+        "auc": 99.06,
+        "fpr": 3.01,
+        "fnr": 5.39
+      }
+    },
+    {
+      "n_stones": 15,
+      "split": "test_extrap",
+      "n_samples": 672,
+      "exploded_pct": 81.0,
+      "Baseline-t0": {
+        "n": 672,
+        "exploded_pct": 81.0,
+        "acc": 91.96,
+        "f1": 95.27,
+        "auc": 94.73,
+        "fpr": 42.19,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 672,
+        "exploded_pct": 81.0,
+        "acc": 94.94,
+        "f1": 96.89,
+        "auc": 98.52,
+        "fpr": 15.62,
+        "fnr": 2.57
+      },
+      "PyTorch GNN": {
+        "n": 672,
+        "exploded_pct": 81.0,
+        "acc": 95.83,
+        "f1": 97.42,
+        "auc": 98.69,
+        "fpr": 10.16,
+        "fnr": 2.76
+      }
+    },
+    {
+      "n_stones": 16,
+      "split": "test_extrap",
+      "n_samples": 672,
+      "exploded_pct": 78.9,
+      "Baseline-t0": {
+        "n": 672,
+        "exploded_pct": 78.9,
+        "acc": 91.96,
+        "f1": 95.15,
+        "auc": 95.27,
+        "fpr": 38.03,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 672,
+        "exploded_pct": 78.9,
+        "acc": 96.73,
+        "f1": 97.95,
+        "auc": 99.19,
+        "fpr": 11.97,
+        "fnr": 0.94
+      },
+      "PyTorch GNN": {
+        "n": 672,
+        "exploded_pct": 78.9,
+        "acc": 95.24,
+        "f1": 96.96,
+        "auc": 99.07,
+        "fpr": 9.15,
+        "fnr": 3.58
+      }
+    },
+    {
+      "n_stones": 17,
+      "split": "test_extrap",
+      "n_samples": 672,
+      "exploded_pct": 83.6,
+      "Baseline-t0": {
+        "n": 672,
+        "exploded_pct": 83.6,
+        "acc": 94.05,
+        "f1": 96.56,
+        "auc": 93.07,
+        "fpr": 36.36,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 672,
+        "exploded_pct": 83.6,
+        "acc": 96.28,
+        "f1": 97.79,
+        "auc": 99.06,
+        "fpr": 13.64,
+        "fnr": 1.78
+      },
+      "PyTorch GNN": {
+        "n": 672,
+        "exploded_pct": 83.6,
+        "acc": 95.39,
+        "f1": 97.22,
+        "auc": 98.67,
+        "fpr": 10.91,
+        "fnr": 3.38
+      }
+    },
+    {
+      "n_stones": 18,
+      "split": "test_extrap",
+      "n_samples": 600,
+      "exploded_pct": 86.8,
+      "Baseline-t0": {
+        "n": 600,
+        "exploded_pct": 86.8,
+        "acc": 95.67,
+        "f1": 97.57,
+        "auc": 96.19,
+        "fpr": 32.91,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 600,
+        "exploded_pct": 86.8,
+        "acc": 96.67,
+        "f1": 98.09,
+        "auc": 99.47,
+        "fpr": 15.19,
+        "fnr": 1.54
+      },
+      "PyTorch GNN": {
+        "n": 600,
+        "exploded_pct": 86.8,
+        "acc": 96.5,
+        "f1": 97.97,
+        "auc": 99.15,
+        "fpr": 7.59,
+        "fnr": 2.88
+      }
+    },
+    {
+      "n_stones": 19,
+      "split": "test_extrap",
+      "n_samples": 824,
+      "exploded_pct": 90.8,
+      "Baseline-t0": {
+        "n": 824,
+        "exploded_pct": 90.8,
+        "acc": 97.45,
+        "f1": 98.62,
+        "auc": 96.21,
+        "fpr": 27.63,
+        "fnr": 0.0
+      },
+      "LightGBM": {
+        "n": 824,
+        "exploded_pct": 90.8,
+        "acc": 97.94,
+        "f1": 98.86,
+        "auc": 99.12,
+        "fpr": 11.84,
+        "fnr": 1.07
+      },
+      "PyTorch GNN": {
+        "n": 824,
+        "exploded_pct": 90.8,
+        "acc": 96.36,
+        "f1": 97.98,
+        "auc": 98.94,
+        "fpr": 11.84,
+        "fnr": 2.81
+      }
+    }
+  ],
+  "feature_distribution_shift": {
+    "train": {
+      "exploded_pct": 54.46,
+      "features": {
+        "max_combined_ratio": {
+          "mean": 2.886,
+          "std": 3.18,
+          "median": 1.477,
+          "p95": 9.737
+        },
+        "cand_min_gap_norm": {
+          "mean": 0.581,
+          "std": 0.519,
+          "median": 0.449,
+          "p95": 1.563
+        },
+        "count_f_exceed": {
+          "mean": 1.06,
+          "std": 1.089,
+          "median": 1.0,
+          "p95": 3.0
+        },
+        "cand_n_within_1_5dcrit": {
+          "mean": 1.516,
+          "std": 0.977,
+          "median": 1.0,
+          "p95": 3.0
+        },
+        "total_potential_energy": {
+          "mean": -0.423,
+          "std": 4.033,
+          "median": -0.273,
+          "p95": 5.783
+        }
+      }
+    },
+    "val": {
+      "exploded_pct": 54.05,
+      "features": {
+        "max_combined_ratio": {
+          "mean": 2.856,
+          "std": 3.137,
+          "median": 1.471,
+          "p95": 9.492
+        },
+        "cand_min_gap_norm": {
+          "mean": 0.587,
+          "std": 0.529,
+          "median": 0.451,
+          "p95": 1.618
+        },
+        "count_f_exceed": {
+          "mean": 1.08,
+          "std": 1.118,
+          "median": 1.0,
+          "p95": 3.0
+        },
+        "cand_n_within_1_5dcrit": {
+          "mean": 1.536,
+          "std": 0.977,
+          "median": 1.0,
+          "p95": 3.0
+        },
+        "total_potential_energy": {
+          "mean": -0.519,
+          "std": 4.042,
+          "median": -0.276,
+          "p95": 5.668
+        }
+      }
+    },
+    "test_id": {
+      "exploded_pct": 53.55,
+      "features": {
+        "max_combined_ratio": {
+          "mean": 2.941,
+          "std": 3.279,
+          "median": 1.516,
+          "p95": 9.915
+        },
+        "cand_min_gap_norm": {
+          "mean": 0.589,
+          "std": 0.539,
+          "median": 0.447,
+          "p95": 1.649
+        },
+        "count_f_exceed": {
+          "mean": 1.069,
+          "std": 1.107,
+          "median": 1.0,
+          "p95": 3.0
+        },
+        "cand_n_within_1_5dcrit": {
+          "mean": 1.506,
+          "std": 0.97,
+          "median": 1.0,
+          "p95": 3.0
+        },
+        "total_potential_energy": {
+          "mean": -0.454,
+          "std": 3.891,
+          "median": -0.259,
+          "p95": 5.621
+        }
+      }
+    },
+    "test_extrap": {
+      "exploded_pct": 83.3,
+      "features": {
+        "max_combined_ratio": {
+          "mean": 4.209,
+          "std": 3.488,
+          "median": 3.067,
+          "p95": 11.471
+        },
+        "cand_min_gap_norm": {
+          "mean": 0.322,
+          "std": 0.229,
+          "median": 0.269,
+          "p95": 0.782
+        },
+        "count_f_exceed": {
+          "mean": 1.806,
+          "std": 1.133,
+          "median": 2.0,
+          "p95": 3.0
+        },
+        "cand_n_within_1_5dcrit": {
+          "mean": 2.594,
+          "std": 1.023,
+          "median": 3.0,
+          "p95": 4.0
+        },
+        "total_potential_energy": {
+          "mean": -2.442,
+          "std": 5.859,
+          "median": -2.451,
+          "p95": 6.898
+        }
+      }
+    }
+  },
+  "multi_seed_stability": {
+    "seeds": [
+      2026,
+      9001,
+      9002
+    ],
+    "aggregated": {
+      "id": {
+        "Baseline-t0": {
+          "acc": {
+            "mean": 91.92,
+            "std": 0.33
+          },
+          "f1": {
+            "mean": 92.99,
+            "std": 0.12
+          },
+          "auc": {
+            "mean": 95.63,
+            "std": 0.81
+          },
+          "fpr": {
+            "mean": 17.44,
+            "std": 1.62
+          }
+        },
+        "LightGBM": {
+          "acc": {
+            "mean": 97.08,
+            "std": 0.28
+          },
+          "f1": {
+            "mean": 97.29,
+            "std": 0.38
+          },
+          "auc": {
+            "mean": 99.68,
+            "std": 0.04
+          },
+          "fpr": {
+            "mean": 4.03,
+            "std": 0.26
+          }
+        },
+        "PyTorch GNN": {
+          "acc": {
+            "mean": 95.8,
+            "std": 0.1
+          },
+          "f1": {
+            "mean": 96.04,
+            "std": 0.32
+          },
+          "auc": {
+            "mean": 99.44,
+            "std": 0.03
+          },
+          "fpr": {
+            "mean": 3.77,
+            "std": 1.0
+          }
+        }
+      },
+      "extrap": {
+        "Baseline-t0": {
+          "acc": {
+            "mean": 94.57,
+            "std": 0.47
+          },
+          "f1": {
+            "mean": 96.84,
+            "std": 0.24
+          },
+          "auc": {
+            "mean": 95.86,
+            "std": 0.57
+          },
+          "fpr": {
+            "mean": 32.54,
+            "std": 4.22
+          }
+        },
+        "LightGBM": {
+          "acc": {
+            "mean": 97.08,
+            "std": 0.9
+          },
+          "f1": {
+            "mean": 98.24,
+            "std": 0.52
+          },
+          "auc": {
+            "mean": 99.39,
+            "std": 0.27
+          },
+          "fpr": {
+            "mean": 8.46,
+            "std": 3.53
+          }
+        },
+        "PyTorch GNN": {
+          "acc": {
+            "mean": 95.96,
+            "std": 0.38
+          },
+          "f1": {
+            "mean": 97.55,
+            "std": 0.21
+          },
+          "auc": {
+            "mean": 99.14,
+            "std": 0.22
+          },
+          "fpr": {
+            "mean": 6.63,
+            "std": 1.75
+          }
+        }
+      }
+    },
+    "raw": {
+      "id": {
+        "Baseline-t0": [
+          {
+            "n": 4000,
+            "exploded_pct": 53.5,
+            "acc": 91.77,
+            "f1": 92.87,
+            "auc": 95.29,
+            "fpr": 17.71,
+            "fnr": 0.0
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 51.0,
+            "acc": 92.3,
+            "f1": 92.98,
+            "auc": 96.55,
+            "fpr": 15.71,
+            "fnr": 0.0
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 56.1,
+            "acc": 91.7,
+            "f1": 93.11,
+            "auc": 95.05,
+            "fpr": 18.91,
+            "fnr": 0.0
+          }
+        ],
+        "LightGBM": [
+          {
+            "n": 4000,
+            "exploded_pct": 53.5,
+            "acc": 96.95,
+            "f1": 97.17,
+            "auc": 99.63,
+            "fpr": 3.88,
+            "fnr": 2.33
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 51.0,
+            "acc": 96.9,
+            "f1": 96.98,
+            "auc": 99.69,
+            "fpr": 3.88,
+            "fnr": 2.35
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 56.1,
+            "acc": 97.4,
+            "f1": 97.71,
+            "auc": 99.71,
+            "fpr": 4.33,
+            "fnr": 1.25
+          }
+        ],
+        "PyTorch GNN": [
+          {
+            "n": 4000,
+            "exploded_pct": 53.5,
+            "acc": 95.8,
+            "f1": 96.06,
+            "auc": 99.42,
+            "fpr": 4.09,
+            "fnr": 4.3
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 51.0,
+            "acc": 95.7,
+            "f1": 95.71,
+            "auc": 99.43,
+            "fpr": 2.65,
+            "fnr": 5.88
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 56.1,
+            "acc": 95.9,
+            "f1": 96.34,
+            "auc": 99.47,
+            "fpr": 4.56,
+            "fnr": 3.74
+          }
+        ]
+      },
+      "extrap": {
+        "Baseline-t0": [
+          {
+            "n": 4000,
+            "exploded_pct": 83.3,
+            "acc": 94.2,
+            "f1": 96.64,
+            "auc": 95.21,
+            "fpr": 34.73,
+            "fnr": 0.0
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 82.3,
+            "acc": 95.1,
+            "f1": 97.11,
+            "auc": 96.2,
+            "fpr": 27.68,
+            "fnr": 0.0
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 84.1,
+            "acc": 94.4,
+            "f1": 96.78,
+            "auc": 96.18,
+            "fpr": 35.22,
+            "fnr": 0.0
+          }
+        ],
+        "LightGBM": [
+          {
+            "n": 4000,
+            "exploded_pct": 83.3,
+            "acc": 96.43,
+            "f1": 97.86,
+            "auc": 99.13,
+            "fpr": 12.13,
+            "fnr": 1.86
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 82.3,
+            "acc": 98.1,
+            "f1": 98.84,
+            "auc": 99.67,
+            "fpr": 5.08,
+            "fnr": 1.22
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 84.1,
+            "acc": 96.7,
+            "f1": 98.03,
+            "auc": 99.37,
+            "fpr": 8.18,
+            "fnr": 2.38
+          }
+        ],
+        "PyTorch GNN": [
+          {
+            "n": 4000,
+            "exploded_pct": 83.3,
+            "acc": 95.78,
+            "f1": 97.44,
+            "auc": 98.93,
+            "fpr": 8.53,
+            "fnr": 3.36
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 82.3,
+            "acc": 96.4,
+            "f1": 97.79,
+            "auc": 99.37,
+            "fpr": 5.08,
+            "fnr": 3.28
+          },
+          {
+            "n": 1000,
+            "exploded_pct": 84.1,
+            "acc": 95.7,
+            "f1": 97.41,
+            "auc": 99.12,
+            "fpr": 6.29,
+            "fnr": 3.92
+          }
+        ]
+      }
+    }
+  },
+  "ood_physics_regimes": {
+    "ood_stronger_magnets": {
+      "n_samples": 504,
+      "exploded_pct": 68.3,
+      "calibrated_cfg": {
+        "Baseline-t0": {
+          "n": 504,
+          "exploded_pct": 68.3,
+          "acc": 92.26,
+          "f1": 94.64,
+          "auc": 96.41,
+          "fpr": 24.38,
+          "fnr": 0.0
+        },
+        "LightGBM": {
+          "n": 504,
+          "exploded_pct": 68.3,
+          "acc": 96.43,
+          "f1": 97.4,
+          "auc": 99.18,
+          "fpr": 6.88,
+          "fnr": 2.03
+        },
+        "PyTorch GNN": {
+          "n": 504,
+          "exploded_pct": 68.3,
+          "acc": 96.43,
+          "f1": 97.36,
+          "auc": 99.33,
+          "fpr": 3.75,
+          "fnr": 3.49
+        }
+      },
+      "nominal_miscalibrated_cfg": {
+        "Baseline-t0": {
+          "n": 504,
+          "exploded_pct": 68.3,
+          "acc": 85.71,
+          "f1": 88.64,
+          "auc": 96.41,
+          "fpr": 5.62,
+          "fnr": 18.31
+        },
+        "LightGBM": {
+          "n": 504,
+          "exploded_pct": 68.3,
+          "acc": 82.74,
+          "f1": 85.62,
+          "auc": 83.86,
+          "fpr": 1.25,
+          "fnr": 24.71
+        },
+        "PyTorch GNN": {
+          "n": 504,
+          "exploded_pct": 68.3,
+          "acc": 82.14,
+          "f1": 85.0,
+          "auc": 97.36,
+          "fpr": 0.62,
+          "fnr": 25.87
+        }
+      }
+    },
+    "ood_low_friction": {
+      "n_samples": 504,
+      "exploded_pct": 61.7,
+      "calibrated_cfg": {
+        "Baseline-t0": {
+          "n": 504,
+          "exploded_pct": 61.7,
+          "acc": 91.87,
+          "f1": 93.82,
+          "auc": 94.77,
+          "fpr": 21.24,
+          "fnr": 0.0
+        },
+        "LightGBM": {
+          "n": 504,
+          "exploded_pct": 61.7,
+          "acc": 95.24,
+          "f1": 96.17,
+          "auc": 99.45,
+          "fpr": 7.25,
+          "fnr": 3.22
+        },
+        "PyTorch GNN": {
+          "n": 504,
+          "exploded_pct": 61.7,
+          "acc": 95.04,
+          "f1": 95.96,
+          "auc": 99.24,
+          "fpr": 5.7,
+          "fnr": 4.5
+        }
+      },
+      "nominal_miscalibrated_cfg": {
+        "Baseline-t0": {
+          "n": 504,
+          "exploded_pct": 61.7,
+          "acc": 91.87,
+          "f1": 93.82,
+          "auc": 94.77,
+          "fpr": 21.24,
+          "fnr": 0.0
+        },
+        "LightGBM": {
+          "n": 504,
+          "exploded_pct": 61.7,
+          "acc": 95.24,
+          "f1": 96.17,
+          "auc": 99.45,
+          "fpr": 7.25,
+          "fnr": 3.22
+        },
+        "PyTorch GNN": {
+          "n": 504,
+          "exploded_pct": 61.7,
+          "acc": 95.04,
+          "f1": 95.96,
+          "auc": 99.24,
+          "fpr": 5.7,
+          "fnr": 4.5
+        }
+      }
+    },
+    "ood_extreme_sizes": {
+      "n_samples": 504,
+      "exploded_pct": 62.7,
+      "calibrated_cfg": {
+        "Baseline-t0": {
+          "n": 504,
+          "exploded_pct": 62.7,
+          "acc": 91.47,
+          "f1": 93.63,
+          "auc": 95.5,
+          "fpr": 22.87,
+          "fnr": 0.0
+        },
+        "LightGBM": {
+          "n": 504,
+          "exploded_pct": 62.7,
+          "acc": 97.02,
+          "f1": 97.65,
+          "auc": 99.6,
+          "fpr": 5.85,
+          "fnr": 1.27
+        },
+        "PyTorch GNN": {
+          "n": 504,
+          "exploded_pct": 62.7,
+          "acc": 95.24,
+          "f1": 96.17,
+          "auc": 99.28,
+          "fpr": 4.79,
+          "fnr": 4.75
+        }
+      },
+      "nominal_miscalibrated_cfg": {
+        "Baseline-t0": {
+          "n": 504,
+          "exploded_pct": 62.7,
+          "acc": 91.47,
+          "f1": 93.63,
+          "auc": 95.5,
+          "fpr": 22.87,
+          "fnr": 0.0
+        },
+        "LightGBM": {
+          "n": 504,
+          "exploded_pct": 62.7,
+          "acc": 97.02,
+          "f1": 97.65,
+          "auc": 99.6,
+          "fpr": 5.85,
+          "fnr": 1.27
+        },
+        "PyTorch GNN": {
+          "n": 504,
+          "exploded_pct": 62.7,
+          "acc": 95.24,
+          "f1": 96.17,
+          "auc": 99.28,
+          "fpr": 4.79,
+          "fnr": 4.75
+        }
+      }
+    }
+  }
+}
